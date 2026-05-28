@@ -453,14 +453,20 @@
         }
         .action-btn-danger small { color: #fcd6d6; }
 
-        .pinned-slot {
+        .action-bar-right {
             margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pinned-slot {
             display: flex;
             align-items: center;
             gap: 8px;
             border: 2px dashed #666;
-            padding: 6px;
+            padding: 6px 8px;
             background: #fff;
+            flex-shrink: 0;
         }
         .pinned-slot-label {
             font-size: 10px;
@@ -470,36 +476,7 @@
             letter-spacing: 0.04em;
         }
 
-        .cmd-fab {
-            position: absolute;
-            bottom: 110px;
-            left: 50%;
-            transform: translateX(-50%);
-            min-width: 64px;
-            min-height: 64px;
-            padding: 8px 14px;
-            background: #fff;
-            border: 3px solid #333;
-            border-radius: 50%;
-            font-size: 12px;
-            font-weight: bold;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-            cursor: pointer;
-            z-index: 6;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-        .cmd-fab small {
-            font-size: 9px;
-            color: #555;
-            font-family: sans-serif;
-            font-weight: normal;
-            margin-top: 2px;
-        }
-
+        /* Touch-first actions overlay */
         .cmd-overlay {
             position: absolute;
             inset: 0;
@@ -507,54 +484,224 @@
             display: none;
             align-items: flex-start;
             justify-content: center;
-            padding-top: 120px;
+            padding-top: 72px;
             z-index: 20;
         }
         .cmd-overlay.open { display: flex; }
         .cmd-modal {
-            width: 560px;
+            width: 620px;
+            max-height: 580px;
             background: #fff;
             border: 2px solid #333;
             box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3);
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
         .cmd-modal-header {
             display: flex;
-            gap: 8px;
-            padding: 10px 12px;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
             border-bottom: 1px solid #666;
             background: #f4f4f4;
+            flex-shrink: 0;
         }
-        .cmd-input {
+        .cmd-modal-title {
             flex: 1;
-            font-size: 14px;
-            border: 2px solid #333;
-            background: #fff;
-            padding: 6px 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .cmd-modal-title small {
+            display: block;
+            font-size: 10px;
+            font-weight: normal;
+            color: #777;
+            font-family: sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+        }
+        .cmd-close-btn {
+            min-width: 72px;
+            min-height: 44px;
+            font-size: 13px;
+        }
+        .cmd-back-btn {
+            min-width: 72px;
+            min-height: 44px;
+            font-size: 13px;
+        }
+        .cmd-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 10px 12px 6px;
+            border-bottom: 1px dashed #ccc;
+            flex-shrink: 0;
+        }
+        .cmd-chip {
+            min-height: 40px;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 20px;
+            background: #eee;
+            border: 2px solid #888;
+        }
+        .cmd-chip.active {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+        .cmd-recents {
+            padding: 8px 12px 4px;
+            flex-shrink: 0;
+        }
+        .cmd-recents-label {
+            font-size: 10px;
+            color: #888;
+            font-family: sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+        .cmd-recents-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cmd-recent-btn {
+            min-height: 44px;
+            padding: 8px 14px;
+            font-size: 12px;
+            background: #fafafa;
+            border: 2px dashed #999;
+        }
+        .cmd-recents-empty {
+            font-size: 11px;
+            color: #aaa;
+            font-family: sans-serif;
+            padding: 4px 0 6px;
+        }
+        .cmd-list-wrap {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
         }
         .cmd-list {
             list-style: none;
             margin: 0;
             padding: 0;
-            max-height: 320px;
-            overflow-y: auto;
         }
         .cmd-item {
-            padding: 10px 14px;
+            min-height: 56px;
+            padding: 12px 14px;
             border-bottom: 1px dashed #ccc;
-            font-size: 13px;
+            font-size: 14px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             gap: 12px;
         }
-        .cmd-item:hover { background: #f0f0f0; }
-        .cmd-item span:last-child {
+        .cmd-item:hover,
+        .cmd-item:active { background: #f0f0f0; }
+        .cmd-item-primary { font-weight: bold; }
+        .cmd-item-meta {
+            color: #666;
+            font-family: sans-serif;
+            font-size: 12px;
+            font-weight: normal;
+            flex-shrink: 0;
+        }
+        .cmd-item-context {
+            background: #fffde7;
+        }
+        .cmd-list-empty {
+            padding: 24px 14px;
+            text-align: center;
+            color: #999;
+            font-family: sans-serif;
+            font-size: 12px;
+        }
+        .cmd-stepper-body {
+            padding: 16px 14px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+        .cmd-stepper-readout {
+            text-align: center;
+            padding: 20px 12px;
+            border: 2px solid #333;
+            background: #fafafa;
+        }
+        .cmd-stepper-readout .value {
+            font-size: 36px;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+        .cmd-stepper-readout .unit {
+            font-size: 14px;
+            color: #666;
+            font-family: sans-serif;
+            margin-top: 4px;
+        }
+        .cmd-stepper-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .cmd-step-btn {
+            min-width: 56px;
+            min-height: 52px;
+            font-size: 14px;
+            padding: 8px 10px;
+        }
+        .cmd-step-btn.wide {
+            min-width: 72px;
+        }
+        .cmd-preset-label {
+            font-size: 10px;
             color: #888;
             font-family: sans-serif;
-            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: center;
         }
+        .cmd-preset-btn {
+            min-width: 64px;
+            min-height: 48px;
+            font-size: 13px;
+        }
+        .cmd-apply-btn {
+            min-height: 52px;
+            font-size: 15px;
+            background: #333;
+            color: #fff;
+            border-color: #111;
+            margin-top: 4px;
+        }
+        .cmd-apply-btn:hover { background: #444; }
+        .cmd-toast {
+            position: absolute;
+            bottom: 108px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-family: sans-serif;
+            border-radius: 4px;
+            z-index: 25;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+        .cmd-toast.show { opacity: 1; }
 
         .scale-wrapper { transform-origin: top left; }
     </style>
@@ -667,61 +814,63 @@
                 </aside>
             </div>
 
-            <button type="button" class="cmd-fab" aria-label="Open command palette" onclick="openCmd()">
-                CMD
-                <small>palette</small>
-            </button>
         </section>
 
         <footer class="action-bar" aria-label="Contextual harvest actions">
             <div class="action-bar-label">Action bar &mdash; harvest phase</div>
             <div id="actionButtons" style="display:flex;gap:10px;align-items:center;"></div>
-            <div class="pinned-slot" title="Pinned action">
-                <span class="pinned-slot-label">Pinned</span>
-                <button type="button" class="action-btn action-btn-danger" style="min-width:120px;min-height:48px;font-size:12px;">Stop All<small>hydraulic + PTO</small></button>
+            <div class="action-bar-right">
+                <button type="button" class="action-btn" aria-label="Open more actions" onclick="openCmd()">
+                    More Actions<small>all controls</small>
+                </button>
+                <div class="pinned-slot" title="Pinned action">
+                    <span class="pinned-slot-label">Pinned</span>
+                    <button type="button" class="action-btn action-btn-danger">Stop All<small>hydraulic + PTO</small></button>
+                </div>
             </div>
         </footer>
 
-        <div id="cmdOverlay" class="cmd-overlay" role="dialog" aria-modal="true" aria-label="Command palette" onclick="if(event.target===this)closeCmd()">
-            <div class="cmd-modal">
-                <div class="cmd-modal-header">
-                    <input id="cmdInput" type="text" class="cmd-input" placeholder="Search: chain, boom, digger, shaker, fold&hellip;" oninput="filterCmd(this.value)" />
-                    <button type="button" onclick="closeCmd()">Close</button>
+        <div id="cmdOverlay" class="cmd-overlay" role="dialog" aria-modal="true" aria-label="Actions" onclick="if(event.target===this)closeCmd()">
+            <div class="cmd-modal" onclick="event.stopPropagation()">
+                <div id="cmdListView">
+                    <div class="cmd-modal-header">
+                        <div class="cmd-modal-title">
+                            Actions
+                            <small id="cmdContextHint">Harvest &middot; tap a chip to filter</small>
+                        </div>
+                        <button type="button" class="cmd-close-btn" onclick="closeCmd()">Close</button>
+                    </div>
+                    <div id="cmdChips" class="cmd-chips" role="group" aria-label="Filter actions"></div>
+                    <div class="cmd-recents">
+                        <div class="cmd-recents-label">Recent</div>
+                        <div id="cmdRecentsRow" class="cmd-recents-row"></div>
+                    </div>
+                    <div class="cmd-list-wrap">
+                        <ul id="cmdList" class="cmd-list" role="listbox" aria-label="Available actions"></ul>
+                        <p id="cmdListEmpty" class="cmd-list-empty" hidden>No actions in this filter.</p>
+                    </div>
                 </div>
-                <ul id="cmdList" class="cmd-list">
-                    <li class="cmd-item" data-keywords="chain speed fpm">
-                        <span>Set master chain speed&hellip;</span><span>chains</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="shaker primary secondary">
-                        <span>Set shaker split (primary / secondary)</span><span>chains</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="digger nose pressure">
-                        <span>Set digger nose pressure target</span><span>digger</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="boom unfold fold">
-                        <span>Unfold boom</span><span>boom · safety</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="boom fold">
-                        <span>Fold boom for transport</span><span>boom</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="table gap height angle">
-                        <span>Open table gap / height / angle</span><span>table</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="wheel drive axle">
-                        <span>Engage wheel drive</span><span>axle</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="preset digger clean">
-                        <span>Apply preset: Soft Soil Dig</span><span>preset</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="acknowledge alarm silence">
-                        <span>Acknowledge boom folded warning</span><span>alarm</span>
-                    </li>
-                    <li class="cmd-item" data-keywords="diagnose io digger">
-                        <span>Show I/O for digger nose pressure</span><span>diagnose</span>
-                    </li>
-                </ul>
+                <div id="cmdStepperView" hidden>
+                    <div class="cmd-modal-header">
+                        <button type="button" class="cmd-back-btn" onclick="closeCmdStepper()">&larr; Back</button>
+                        <div class="cmd-modal-title" id="cmdStepperTitle">Adjust value</div>
+                        <button type="button" class="cmd-close-btn" onclick="closeCmd()">Close</button>
+                    </div>
+                    <div class="cmd-stepper-body">
+                        <div class="cmd-stepper-readout">
+                            <div class="value" id="cmdStepperValue">265</div>
+                            <div class="unit" id="cmdStepperUnit">fpm</div>
+                        </div>
+                        <div class="cmd-stepper-row" id="cmdStepperDec"></div>
+                        <div class="cmd-stepper-row" id="cmdStepperInc"></div>
+                        <div class="cmd-preset-label">Presets</div>
+                        <div class="cmd-stepper-row" id="cmdStepperPresets"></div>
+                        <button type="button" class="cmd-apply-btn" id="cmdStepperApply">Apply</button>
+                    </div>
+                </div>
             </div>
         </div>
+        <div id="cmdToast" class="cmd-toast" role="status" aria-live="polite"></div>
 
     </div>
 
@@ -845,6 +994,7 @@
         };
 
         function setPhase(phase, btn) {
+            currentPhase = phase;
             document.querySelectorAll('.phase-step').forEach(el => el.classList.remove('active'));
             if (btn) btn.classList.add('active');
             const buttons = PHASE_ACTIONS[phase] || [];
@@ -859,28 +1009,290 @@
             });
         }
 
-        function openCmd() {
-            document.getElementById('cmdOverlay').classList.add('open');
-            const inp = document.getElementById('cmdInput');
-            inp.value = '';
-            filterCmd('');
-            setTimeout(function () { inp.focus(); }, 0);
+        // Touch-first actions overlay (chips + recents + stepper)
+        const CMD_CHIPS = [
+            { id: 'all', label: 'All' },
+            { id: 'recent', label: 'Recent' },
+            { id: 'chains', label: 'Chains' },
+            { id: 'boom', label: 'Boom' },
+            { id: 'table', label: 'Table' },
+            { id: 'digger', label: 'Digger' },
+            { id: 'axle', label: 'Axle' },
+            { id: 'display', label: 'Display' },
+            { id: 'alarms', label: 'Alarms' },
+            { id: 'presets', label: 'Presets' }
+        ];
+
+        const CMD_ACTIONS = [
+            { id: 'chain-speed', label: 'Set master chain speed', category: 'chains', component: 'chains',
+              type: 'stepper', value: 265, unit: 'fpm', step: 5, min: 200, max: 320, presets: [250, 265, 280],
+              phases: ['harvest', 'headland'] },
+            { id: 'shaker-split', label: 'Set shaker split (primary / secondary)', category: 'chains', component: 'chains',
+              type: 'navigate', layer: 'edit', phases: ['harvest'] },
+            { id: 'digger-pressure', label: 'Set digger nose pressure target', category: 'digger', component: 'digger',
+              type: 'stepper', value: 900, unit: 'psi', step: 25, min: 700, max: 1100, presets: [850, 900, 950],
+              phases: ['harvest', 'entry'] },
+            { id: 'boom-unfold', label: 'Unfold boom', category: 'boom', component: 'boom',
+              type: 'confirm', confirm: 'Unfold boom now?', phases: ['entry', 'transport'] },
+            { id: 'boom-fold', label: 'Fold boom for transport', category: 'boom',
+              type: 'confirm', confirm: 'Fold boom for transport?', phases: ['transport', 'unload'] },
+            { id: 'table-adjust', label: 'Open table gap / height / angle', category: 'table', component: 'table',
+              type: 'navigate', layer: 'edit' },
+            { id: 'wheel-drive', label: 'Engage wheel drive', category: 'axle', component: 'axle',
+              type: 'instant', phases: ['harvest'] },
+            { id: 'preset-soft', label: 'Apply preset: Soft Soil Dig', category: 'presets', type: 'instant' },
+            { id: 'ack-boom-alarm', label: 'Acknowledge boom folded warning', category: 'alarms', type: 'instant' },
+            { id: 'diag-digger-io', label: 'Show I/O for digger nose pressure', category: 'digger', component: 'digger',
+              type: 'navigate', layer: 'diagnose' }
+        ];
+
+        let cmdActiveChip = 'all';
+        let cmdRecents = ['chain-speed', 'digger-pressure', 'boom-unfold'];
+        let cmdStepperAction = null;
+        let cmdStepperDraft = 0;
+        let currentPhase = 'harvest';
+
+        function getCmdMeta(action) {
+            if (action.type === 'stepper') return action.value + ' ' + action.unit;
+            if (action.component && COMPONENT_DATA[action.component]) return COMPONENT_DATA[action.component].title;
+            return '';
         }
-        function closeCmd() {
-            document.getElementById('cmdOverlay').classList.remove('open');
+
+        function isCmdContextual(action) {
+            if (!action.phases) return false;
+            return action.phases.indexOf(currentPhase) !== -1;
         }
-        function filterCmd(q) {
-            const needle = (q || '').toLowerCase();
-            document.querySelectorAll('#cmdList .cmd-item').forEach(function (li) {
-                const hay = (li.textContent + ' ' + (li.dataset.keywords || '')).toLowerCase();
-                li.style.display = hay.indexOf(needle) !== -1 ? '' : 'none';
+
+        function buildCmdChips() {
+            const wrap = document.getElementById('cmdChips');
+            wrap.innerHTML = '';
+            CMD_CHIPS.forEach(function (chip) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cmd-chip' + (chip.id === cmdActiveChip ? ' active' : '');
+                b.textContent = chip.label;
+                b.dataset.chip = chip.id;
+                b.onclick = function () { setCmdChip(chip.id); };
+                wrap.appendChild(b);
             });
         }
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                closeCmd();
-                if (currentInspectorComponent) closeInspector();
+
+        function setCmdChip(chipId) {
+            cmdActiveChip = chipId;
+            buildCmdChips();
+            renderCmdList();
+        }
+
+        function getFilteredCmdActions() {
+            if (cmdActiveChip === 'recent') {
+                return cmdRecents.map(function (id) {
+                    return CMD_ACTIONS.find(function (a) { return a.id === id; });
+                }).filter(Boolean);
             }
+            if (cmdActiveChip === 'all') return CMD_ACTIONS.slice();
+            return CMD_ACTIONS.filter(function (a) { return a.category === cmdActiveChip; });
+        }
+
+        function sortCmdActions(actions) {
+            return actions.slice().sort(function (a, b) {
+                const ac = isCmdContextual(a) ? 0 : 1;
+                const bc = isCmdContextual(b) ? 0 : 1;
+                if (ac !== bc) return ac - bc;
+                return a.label.localeCompare(b.label);
+            });
+        }
+
+        function renderCmdRecents() {
+            const row = document.getElementById('cmdRecentsRow');
+            row.innerHTML = '';
+            const ids = cmdRecents.slice(0, 4);
+            if (!ids.length) {
+                row.innerHTML = '<span class="cmd-recents-empty">Actions you use will appear here.</span>';
+                return;
+            }
+            ids.forEach(function (id) {
+                const action = CMD_ACTIONS.find(function (a) { return a.id === id; });
+                if (!action) return;
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cmd-recent-btn';
+                b.textContent = action.label.replace(/\u2026$/, '');
+                b.onclick = function () { runCmdAction(action); };
+                row.appendChild(b);
+            });
+        }
+
+        function renderCmdList() {
+            const list = document.getElementById('cmdList');
+            const empty = document.getElementById('cmdListEmpty');
+            const actions = sortCmdActions(getFilteredCmdActions());
+            list.innerHTML = '';
+            empty.hidden = actions.length > 0;
+            actions.forEach(function (action) {
+                const li = document.createElement('li');
+                li.className = 'cmd-item' + (isCmdContextual(action) ? ' cmd-item-context' : '');
+                li.setAttribute('role', 'option');
+                const primary = document.createElement('span');
+                primary.className = 'cmd-item-primary';
+                primary.textContent = action.label;
+                const meta = document.createElement('span');
+                meta.className = 'cmd-item-meta';
+                meta.textContent = getCmdMeta(action) || action.category;
+                li.appendChild(primary);
+                li.appendChild(meta);
+                li.onclick = function () { runCmdAction(action); };
+                list.appendChild(li);
+            });
+        }
+
+        function pushCmdRecent(actionId) {
+            cmdRecents = [actionId].concat(cmdRecents.filter(function (id) { return id !== actionId; })).slice(0, 6);
+            renderCmdRecents();
+        }
+
+        function showCmdToast(msg) {
+            const t = document.getElementById('cmdToast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(showCmdToast._timer);
+            showCmdToast._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+        }
+
+        function updateCmdContextHint() {
+            const phaseBtn = document.querySelector('.phase-step.active');
+            const phaseLabel = phaseBtn ? phaseBtn.textContent.trim() : currentPhase;
+            const sel = currentInspectorComponent
+                ? ' · ' + (COMPONENT_DATA[currentInspectorComponent] ? COMPONENT_DATA[currentInspectorComponent].title : currentInspectorComponent) + ' selected'
+                : '';
+            document.getElementById('cmdContextHint').textContent = phaseLabel + sel;
+        }
+
+        function openCmd() {
+            document.getElementById('cmdOverlay').classList.add('open');
+            document.getElementById('cmdListView').hidden = false;
+            document.getElementById('cmdStepperView').hidden = true;
+            updateCmdContextHint();
+            buildCmdChips();
+            renderCmdRecents();
+            renderCmdList();
+        }
+
+        function closeCmd() {
+            document.getElementById('cmdOverlay').classList.remove('open');
+            cmdStepperAction = null;
+        }
+
+        function closeCmdStepper() {
+            document.getElementById('cmdListView').hidden = false;
+            document.getElementById('cmdStepperView').hidden = true;
+            cmdStepperAction = null;
+        }
+
+        function openCmdStepper(action) {
+            cmdStepperAction = action;
+            cmdStepperDraft = action.value;
+            document.getElementById('cmdListView').hidden = true;
+            document.getElementById('cmdStepperView').hidden = false;
+            document.getElementById('cmdStepperTitle').textContent = action.label.replace(/\u2026$/, '');
+            updateCmdStepperDisplay();
+
+            const decRow = document.getElementById('cmdStepperDec');
+            const incRow = document.getElementById('cmdStepperInc');
+            const presetRow = document.getElementById('cmdStepperPresets');
+            decRow.innerHTML = '';
+            incRow.innerHTML = '';
+            presetRow.innerHTML = '';
+            const step = action.step || 1;
+            const decDeltas = step >= 20 ? [-100, -50, -25] : [-10, -5, -1];
+            const incDeltas = step >= 20 ? [25, 50, 100] : [1, 5, 10];
+            decDeltas.forEach(function (delta) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cmd-step-btn wide';
+                b.textContent = delta;
+                b.onclick = function () { nudgeCmdStepper(delta); };
+                decRow.appendChild(b);
+            });
+            incDeltas.forEach(function (delta) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cmd-step-btn wide';
+                b.textContent = '+' + delta;
+                b.onclick = function () { nudgeCmdStepper(delta); };
+                incRow.appendChild(b);
+            });
+            (action.presets || []).forEach(function (val) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'cmd-preset-btn';
+                b.textContent = String(val);
+                b.onclick = function () { cmdStepperDraft = val; updateCmdStepperDisplay(); };
+                presetRow.appendChild(b);
+            });
+            document.getElementById('cmdStepperApply').onclick = function () { applyCmdStepper(); };
+        }
+
+        function nudgeCmdStepper(delta) {
+            if (!cmdStepperAction) return;
+            const next = cmdStepperDraft + delta;
+            cmdStepperDraft = Math.min(cmdStepperAction.max, Math.max(cmdStepperAction.min, next));
+            updateCmdStepperDisplay();
+        }
+
+        function updateCmdStepperDisplay() {
+            document.getElementById('cmdStepperValue').textContent = String(cmdStepperDraft);
+            document.getElementById('cmdStepperUnit').textContent = cmdStepperAction ? cmdStepperAction.unit : '';
+        }
+
+        function applyCmdStepper() {
+            if (!cmdStepperAction) return;
+            cmdStepperAction.value = cmdStepperDraft;
+            if (cmdStepperAction.id === 'chain-speed') {
+                const chainVal = document.querySelector('.hud-kpi[onclick*="chains"] .hud-kpi-value');
+                if (chainVal) chainVal.textContent = cmdStepperDraft + ' fpm';
+                const hotspot = document.querySelector('.hotspot[data-component="chains"] .hotspot-state');
+                if (hotspot) hotspot.textContent = cmdStepperDraft + ' fpm';
+            }
+            if (cmdStepperAction.id === 'digger-pressure') {
+                const hotspot = document.querySelector('.hotspot[data-component="digger"] .hotspot-state');
+                if (hotspot) hotspot.textContent = 'Nose ' + (cmdStepperDraft - 50) + ' / ' + cmdStepperDraft + ' psi';
+            }
+            pushCmdRecent(cmdStepperAction.id);
+            showCmdToast(cmdStepperAction.label.replace(/\u2026$/, '') + ': ' + cmdStepperDraft + ' ' + cmdStepperAction.unit);
+            closeCmd();
+        }
+
+        function runCmdAction(action) {
+            if (action.type === 'stepper') {
+                openCmdStepper(action);
+                return;
+            }
+            if (action.type === 'navigate') {
+                if (action.layer) setLayer(action.layer);
+                if (action.component) openInspectorFor(action.component);
+                pushCmdRecent(action.id);
+                closeCmd();
+                return;
+            }
+            if (action.type === 'confirm') {
+                if (!window.confirm(action.confirm)) return;
+            }
+            pushCmdRecent(action.id);
+            showCmdToast(action.label + ' (mock)');
+            closeCmd();
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if (!document.getElementById('cmdStepperView').hidden) {
+                closeCmdStepper();
+                return;
+            }
+            if (document.getElementById('cmdOverlay').classList.contains('open')) {
+                closeCmd();
+                return;
+            }
+            if (currentInspectorComponent) closeInspector();
         });
 
         setPhase('harvest', document.querySelector('.phase-step.active'));

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spudnik — Living Machine Wireframe (alternative paradigm)</title>
+    <title>Living Machine Wireframe (generic paradigm)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -26,7 +26,7 @@
             background-color: #ffffff;
             border: 2px solid #000;
             display: grid;
-            grid-template-rows: 80px 1fr 96px;
+            grid-template-rows: 84px 1fr 96px;
             box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
             position: relative;
             overflow: hidden;
@@ -74,13 +74,13 @@
         }
 
         /* ============================================================
-           HUD (80px) — two stacked rows:
+           HUD (84px) — two stacked rows:
              Row A (40px): identity (left)  |  KPI chips (right)
-             Row B (40px): phase strip      |  layer pills (right)
+             Row B (44px): phase strip      |  layer pills (right)
            ============================================================ */
         .hud {
             display: grid;
-            grid-template-rows: 40px 40px;
+            grid-template-rows: 40px 44px;
             border-bottom: 1px solid #666;
             background: #fafafa;
         }
@@ -149,22 +149,21 @@
             overflow-x: auto;
         }
         .phase-step {
-            padding: 4px 10px;
+            min-height: 32px;
+            padding: 8px 14px;
             border: 1px solid #888;
             background: #fff;
             color: #444;
             white-space: nowrap;
             cursor: pointer;
-            font-size: 12px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
         }
         .phase-step.active {
             background: #333;
             color: #fff;
             border-color: #333;
-        }
-        .phase-sep {
-            color: #888;
-            user-select: none;
         }
 
         .layer-pills {
@@ -176,13 +175,17 @@
         }
         .layer-pill {
             min-width: 84px;
-            padding: 4px 10px;
+            min-height: 32px;
+            padding: 8px 12px;
             border: none;
             border-right: 1px solid #333;
             background: #eee;
             color: #333;
-            font-size: 12px;
+            font-size: 13px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .layer-pill:last-child { border-right: none; }
         .layer-pill.active {
@@ -460,14 +463,20 @@
         }
         .action-btn-danger small { color: #fcd6d6; }
 
-        .pinned-slot {
+        .action-bar-right {
             margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pinned-slot {
             display: flex;
             align-items: center;
             gap: 8px;
             border: 2px dashed #666;
-            padding: 6px;
+            padding: 6px 8px;
             background: #fff;
+            flex-shrink: 0;
         }
         .pinned-slot-label {
             font-size: 10px;
@@ -475,37 +484,6 @@
             font-family: sans-serif;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-        }
-
-        /* Floating command palette button */
-        .cmd-fab {
-            position: absolute;
-            bottom: 110px;
-            left: 50%;
-            transform: translateX(-50%);
-            min-width: 64px;
-            min-height: 64px;
-            padding: 8px 14px;
-            background: #fff;
-            border: 3px solid #333;
-            border-radius: 50%;
-            font-size: 12px;
-            font-weight: bold;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-            cursor: pointer;
-            z-index: 6;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-        .cmd-fab small {
-            font-size: 9px;
-            color: #555;
-            font-family: sans-serif;
-            font-weight: normal;
-            margin-top: 2px;
         }
 
         /* Touch-first actions overlay */
@@ -756,19 +734,19 @@
                     <span style="font-family:sans-serif;font-size:11px;color:#777;">&middot; Comms OK</span>
                 </div>
                 <div class="hud-kpis" role="group" aria-label="Top KPIs (tap to inspect)">
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('chains')">
-                        <span class="hud-kpi-label">Chain</span>
-                        <span class="hud-kpi-value">265 fpm</span>
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('comp-c')">
+                        <span class="hud-kpi-label">KPI 1</span>
+                        <span class="hud-kpi-value" id="kpi1Value">42.0</span>
                     </button>
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('digger')">
-                        <span class="hud-kpi-label">Oil</span>
-                        <span class="hud-kpi-value">198&deg;F</span>
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('comp-e')">
+                        <span class="hud-kpi-label">KPI 2</span>
+                        <span class="hud-kpi-value">128</span>
                     </button>
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('axle')">
-                        <span class="hud-kpi-label">Speed</span>
-                        <span class="hud-kpi-value">3.4 mph</span>
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('comp-f')">
+                        <span class="hud-kpi-label">KPI 3</span>
+                        <span class="hud-kpi-value">7.2</span>
                     </button>
-                    <button type="button" class="hud-kpi" onclick="setLayer('diagnose')" title="2 active alarms">
+                    <button type="button" class="hud-kpi" onclick="setLayer('diagnose')" title="Active alarms">
                         <span class="hud-kpi-label">Alarms</span>
                         <span class="hud-kpi-value alarm">2</span>
                     </button>
@@ -777,15 +755,11 @@
             <div class="hud-row">
                 <div class="box-label">Workflow phase &amp; layer</div>
                 <div class="phase-strip" role="group" aria-label="Workflow phases">
-                    <button type="button" class="phase-step" data-phase="drive" onclick="setPhase('drive', this)">Drive</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="entry" onclick="setPhase('entry', this)">Field entry</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step active" data-phase="plant" onclick="setPhase('plant', this)">Plant: Row 12 / 48</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="headland" onclick="setPhase('headland', this)">Headland turn</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="end" onclick="setPhase('end', this)">End row</button>
+                    <button type="button" class="phase-step" data-phase="phase-a" onclick="setPhase('phase-a', this)">Phase A</button>
+                    <button type="button" class="phase-step" data-phase="phase-b" onclick="setPhase('phase-b', this)">Phase B</button>
+                    <button type="button" class="phase-step active" data-phase="phase-c" onclick="setPhase('phase-c', this)">Phase C</button>
+                    <button type="button" class="phase-step" data-phase="phase-d" onclick="setPhase('phase-d', this)">Phase D</button>
+                    <button type="button" class="phase-step" data-phase="phase-e" onclick="setPhase('phase-e', this)">Phase E</button>
                 </div>
                 <div class="layer-pills" role="tablist" aria-label="Active layer">
                     <button type="button" class="layer-pill active" role="tab" aria-selected="true"  data-layer="inspect"  onclick="setLayer('inspect')">Inspect</button>
@@ -804,28 +778,28 @@
                 <div class="machine-schematic">
                     <div class="schematic-caption">
                         <strong>Machine schematic</strong>
-                        Low-fi placeholder for the spatial 2.5D rendering of the machine.<br />
-                        Components below are positioned where they live on the equipment.
+                        Generic layout: three components per side.<br />
+                        Tap any component to open the inspector.
                     </div>
 
-                    <!-- Hotspots positioned spatially over the machine -->
-                    <button type="button" class="hotspot" style="top: 18%; left: 18%;" data-component="cab" data-health="ok" onclick="openInspectorFor('cab')">
-                        Cab<span class="hotspot-state">Operator: J. Doe</span>
+                    <!-- Hotspots: 3 left, 3 right -->
+                    <button type="button" class="hotspot" style="top: 18%; left: 10%;" data-component="comp-a" data-health="ok" onclick="openInspectorFor('comp-a')">
+                        Component A<span class="hotspot-state">State: OK</span>
                     </button>
-                    <button type="button" class="hotspot" style="top: 18%; left: 68%;" data-component="boom" data-health="warn" onclick="openInspectorFor('boom')">
-                        Boom<span class="hotspot-state">Folded</span>
+                    <button type="button" class="hotspot" style="top: 48%; left: 10%;" data-component="comp-c" data-health="ok" onclick="openInspectorFor('comp-c')">
+                        Component C<span class="hotspot-state" id="compCState">Value: 42.0</span>
                     </button>
-                    <button type="button" class="hotspot" style="top: 46%; left: 28%;" data-component="table" data-health="ok" onclick="openInspectorFor('table')">
-                        Table<span class="hotspot-state">Pinch: ON</span>
+                    <button type="button" class="hotspot" style="top: 78%; left: 10%;" data-component="comp-e" data-health="warn" onclick="openInspectorFor('comp-e')">
+                        Component E<span class="hotspot-state">State: Warn</span>
                     </button>
-                    <button type="button" class="hotspot" style="top: 46%; left: 56%;" data-component="chains" data-health="ok" onclick="openInspectorFor('chains')">
-                        Chains<span class="hotspot-state">265 fpm</span>
+                    <button type="button" class="hotspot" style="top: 18%; left: 72%;" data-component="comp-b" data-health="warn" onclick="openInspectorFor('comp-b')">
+                        Component B<span class="hotspot-state">State: Warn</span>
                     </button>
-                    <button type="button" class="hotspot" style="top: 72%; left: 24%;" data-component="digger" data-health="warn" onclick="openInspectorFor('digger')">
-                        Digger<span class="hotspot-state">850 / 900 psi</span>
+                    <button type="button" class="hotspot" style="top: 48%; left: 72%;" data-component="comp-d" data-health="ok" onclick="openInspectorFor('comp-d')">
+                        Component D<span class="hotspot-state">Mode: Auto</span>
                     </button>
-                    <button type="button" class="hotspot" style="top: 72%; left: 56%;" data-component="axle" data-health="error" onclick="openInspectorFor('axle')">
-                        Axle<span class="hotspot-state">Steer: 12&deg; L</span>
+                    <button type="button" class="hotspot" style="top: 78%; left: 72%;" data-component="comp-f" data-health="error" onclick="openInspectorFor('comp-f')">
+                        Component F<span class="hotspot-state">State: Fault</span>
                     </button>
                 </div>
 
@@ -842,10 +816,6 @@
                 </aside>
             </div>
 
-            <!-- Floating actions launcher -->
-            <button type="button" class="cmd-fab" aria-label="Open actions" onclick="openCmd()">
-                Actions
-            </button>
         </section>
 
         <!-- ===================== CONTEXTUAL ACTION BAR (96px) ===================== -->
@@ -854,9 +824,14 @@
             <div id="actionButtons" style="display:flex;gap:10px;align-items:center;">
                 <!-- populated by setPhase() -->
             </div>
-            <div class="pinned-slot" title="User-pinned action — never moves">
-                <span class="pinned-slot-label">Pinned</span>
-                <button type="button" class="action-btn" style="min-width:120px;min-height:48px;font-size:12px;">Stop All<small>emergency</small></button>
+            <div class="action-bar-right">
+                <button type="button" class="action-btn" aria-label="Open more actions" onclick="openCmd()">
+                    More Actions<small>all controls</small>
+                </button>
+                <div class="pinned-slot" title="User-pinned action — never moves">
+                    <span class="pinned-slot-label">Pinned</span>
+                    <button type="button" class="action-btn action-btn-danger">Emergency Stop<small>pinned</small></button>
+                </div>
             </div>
         </footer>
 
@@ -867,7 +842,7 @@
                     <div class="cmd-modal-header">
                         <div class="cmd-modal-title">
                             Actions
-                            <small id="cmdContextHint">Planting &middot; tap a chip to filter</small>
+                            <small id="cmdContextHint">Phase C &middot; tap a chip to filter</small>
                         </div>
                         <button type="button" class="cmd-close-btn" onclick="closeCmd()">Close</button>
                     </div>
@@ -931,12 +906,12 @@
         let currentInspectorComponent = null;
 
         const COMPONENT_DATA = {
-            cab: { title: 'Cab', rows: [['Operator', 'J. Doe'], ['Seat sensor', 'Occupied'], ['Hours', '1843']], help: 'Cab presence is required to engage drive systems.' },
-            boom: { title: 'Boom', rows: [['Fold state', 'Folded'], ['Drive', 'Off'], ['Speed', '0 fpm']], help: 'Boom must be unfolded before drive can be engaged. Use the Boom inspector edit layer to adjust speeds and limits.' },
-            table: { title: 'Table', rows: [['Pinch mode', 'On'], ['Gap', '12 mm'], ['Height', '180 mm'], ['Angle', '8°']], help: 'Table gap, height and angle define crop conveyance. Pinch mode reduces stones.' },
-            chains: { title: 'Chains', rows: [['Speed (master)', '265 fpm'], ['Mode', 'Fixed speed'], ['Primary shaker', '60 %'], ['Secondary shaker', '40 %']], help: 'Chains carry crop through the cleaning system. Master speed sets the reference for all per-row overrides.' },
-            digger: { title: 'Digger', rows: [['Nose pressure', '850 / 900 psi'], ['Coulters', 'Down'], ['Depth wheels', 'Auto']], help: 'Digger lifts crop from the soil. Nose target is held automatically when Auto is on.' },
-            axle: { title: 'Axle', rows: [['Steer', '12° L'], ['Wheel drive', '0 psi'], ['Height L / R', '20 / 22 in']], help: 'Axle steering corrects tracking. Auto holds straight-line position.' }
+            'comp-a': { title: 'Component A', rows: [['Parameter 1', 'Value A1'], ['Parameter 2', 'Value A2'], ['Status', 'OK']], help: 'Component A: upstream subsystem. Help content is authored per product.' },
+            'comp-b': { title: 'Component B', rows: [['Parameter 1', 'Value B1'], ['Mode', 'Standby'], ['Status', 'Warn']], help: 'Component B: lateral subsystem. Check mode before Phase C.' },
+            'comp-c': { title: 'Component C', rows: [['Setpoint', '42.0'], ['Mode', 'Auto'], ['Limit high', '50'], ['Limit low', '30']], help: 'Component C: primary process variable. Edit layer exposes setpoints.' },
+            'comp-d': { title: 'Component D', rows: [['Parameter 1', 'On'], ['Parameter 2', '12 mm'], ['Parameter 3', '180']], help: 'Component D: auxiliary adjustment group.' },
+            'comp-e': { title: 'Component E', rows: [['Actual', '128'], ['Target', '130'], ['Status', 'Warn']], help: 'Component E: secondary process loop.' },
+            'comp-f': { title: 'Component F', rows: [['Position', '7.2'], ['Enable', 'Off'], ['Fault', 'Active']], help: 'Component F: motion subsystem. Resolve faults before run.' }
         };
 
         function openInspectorFor(component) {
@@ -988,27 +963,27 @@
         // Workflow phase strip — drives the contextual action bar
         // ============================================================
         const PHASE_ACTIONS = {
-            drive: [
-                { label: 'Engage Field Mode', sub: 'enter the field' },
-                { label: 'Lower implement', sub: 'prep for entry' }
+            'phase-a': [
+                { label: 'Action A1', sub: 'phase A step' },
+                { label: 'Action A2', sub: 'prepare' }
             ],
-            entry: [
-                { label: 'Calibrate', sub: 'rapid cal' },
-                { label: 'Begin Plant', sub: 'start row 1', primary: true }
+            'phase-b': [
+                { label: 'Action B1', sub: 'calibration' },
+                { label: 'Action B2', sub: 'start sequence', primary: true }
             ],
-            plant: [
-                { label: 'Headland Turn', sub: 'pause planting' },
-                { label: 'Pause', sub: 'hold position' },
-                { label: 'Mark Skip', sub: 'flag this row' }
+            'phase-c': [
+                { label: 'Action C1', sub: 'hold / pause' },
+                { label: 'Action C2', sub: 'mark event' },
+                { label: 'Action C3', sub: 'secondary', primary: true }
             ],
-            headland: [
-                { label: 'Resume Plant', sub: 'next row', primary: true },
-                { label: 'Adjust Spacing', sub: 'opens inspector' }
+            'phase-d': [
+                { label: 'Action D1', sub: 'resume', primary: true },
+                { label: 'Action D2', sub: 'opens inspector' }
             ],
-            end: [
-                { label: 'Raise implement', sub: 'lift toolbar' },
-                { label: 'Save Session', sub: 'record stats' },
-                { label: 'Exit Field', sub: 'back to drive' }
+            'phase-e': [
+                { label: 'Action E1', sub: 'safe state' },
+                { label: 'Action E2', sub: 'save data' },
+                { label: 'Action E3', sub: 'exit to Phase A' }
             ]
         };
 
@@ -1034,39 +1009,41 @@
         const CMD_CHIPS = [
             { id: 'all', label: 'All' },
             { id: 'recent', label: 'Recent' },
-            { id: 'chains', label: 'Chains' },
-            { id: 'boom', label: 'Boom' },
-            { id: 'table', label: 'Table' },
-            { id: 'digger', label: 'Digger' },
+            { id: 'comp-a', label: 'Comp A' },
+            { id: 'comp-b', label: 'Comp B' },
+            { id: 'comp-c', label: 'Comp C' },
+            { id: 'comp-d', label: 'Comp D' },
+            { id: 'comp-e', label: 'Comp E' },
+            { id: 'comp-f', label: 'Comp F' },
             { id: 'display', label: 'Display' },
             { id: 'alarms', label: 'Alarms' },
             { id: 'presets', label: 'Presets' }
         ];
 
         const CMD_ACTIONS = [
-            { id: 'chain-speed', label: 'Set chain speed', category: 'chains', component: 'chains',
-              type: 'stepper', value: 265, unit: 'fpm', step: 5, min: 200, max: 320, presets: [250, 265, 280],
-              phases: ['plant', 'headland'] },
-            { id: 'toolbar-lower', label: 'Lower toolbar', category: 'table', type: 'instant', phases: ['plant', 'entry'] },
-            { id: 'toolbar-raise', label: 'Raise toolbar', category: 'table', type: 'instant', phases: ['headland', 'end'] },
-            { id: 'boom-unfold', label: 'Unfold boom', category: 'boom', component: 'boom', type: 'confirm',
-              confirm: 'Unfold boom now?', phases: ['drive', 'entry'] },
-            { id: 'night-mode', label: 'Toggle night mode', category: 'display', type: 'instant' },
-            { id: 'ack-alarms', label: 'Acknowledge all alarms', category: 'alarms', type: 'instant', phases: ['plant', 'headland'] },
-            { id: 'preset-soft', label: 'Apply preset: Soft Soil Dig', category: 'presets', type: 'instant' },
-            { id: 'diag-digger', label: 'Open diagnostic for Digger', category: 'digger', component: 'digger',
+            { id: 'param-c-setpoint', label: 'Set Component C setpoint', category: 'comp-c', component: 'comp-c',
+              type: 'stepper', value: 42, unit: 'units', step: 1, min: 30, max: 50, presets: [38, 42, 46],
+              phases: ['phase-c', 'phase-d'] },
+            { id: 'action-d-lower', label: 'Action: Lower group D', category: 'comp-d', type: 'instant', phases: ['phase-c', 'phase-b'] },
+            { id: 'action-d-raise', label: 'Action: Raise group D', category: 'comp-d', type: 'instant', phases: ['phase-d', 'phase-e'] },
+            { id: 'comp-b-enable', label: 'Enable Component B', category: 'comp-b', component: 'comp-b', type: 'confirm',
+              confirm: 'Enable Component B?', phases: ['phase-a', 'phase-b'] },
+            { id: 'display-mode', label: 'Toggle display mode', category: 'display', type: 'instant' },
+            { id: 'ack-alarms', label: 'Acknowledge all alarms', category: 'alarms', type: 'instant', phases: ['phase-c', 'phase-d'] },
+            { id: 'preset-1', label: 'Apply preset 1', category: 'presets', type: 'instant' },
+            { id: 'diag-comp-e', label: 'Open diagnostic for Component E', category: 'comp-e', component: 'comp-e',
               type: 'navigate', layer: 'diagnose' },
-            { id: 'record-session', label: 'Start session recording', category: 'display', type: 'instant' },
-            { id: 'digger-pressure', label: 'Set digger nose target', category: 'digger', component: 'digger',
-              type: 'stepper', value: 900, unit: 'psi', step: 25, min: 700, max: 1100, presets: [850, 900, 950],
-              phases: ['plant'] }
+            { id: 'record-session', label: 'Start data logging', category: 'display', type: 'instant' },
+            { id: 'param-e-target', label: 'Set Component E target', category: 'comp-e', component: 'comp-e',
+              type: 'stepper', value: 130, unit: 'units', step: 5, min: 100, max: 160, presets: [120, 130, 140],
+              phases: ['phase-c'] }
         ];
 
         let cmdActiveChip = 'all';
-        let cmdRecents = ['chain-speed', 'ack-alarms', 'preset-soft'];
+        let cmdRecents = ['param-c-setpoint', 'ack-alarms', 'preset-1'];
         let cmdStepperAction = null;
         let cmdStepperDraft = 0;
-        let currentPhase = 'plant';
+        let currentPhase = 'phase-c';
 
         function getCmdMeta(action) {
             if (action.type === 'stepper') return action.value + ' ' + action.unit;
@@ -1261,11 +1238,11 @@
         function applyCmdStepper() {
             if (!cmdStepperAction) return;
             cmdStepperAction.value = cmdStepperDraft;
-            if (cmdStepperAction.id === 'chain-speed') {
-                const chainVal = document.querySelector('.hud-kpi[onclick*="chains"] .hud-kpi-value');
-                if (chainVal) chainVal.textContent = cmdStepperDraft + ' fpm';
-                const hotspot = document.querySelector('.hotspot[data-component="chains"] .hotspot-state');
-                if (hotspot) hotspot.textContent = cmdStepperDraft + ' fpm';
+            if (cmdStepperAction.id === 'param-c-setpoint') {
+                const kpi1 = document.getElementById('kpi1Value');
+                if (kpi1) kpi1.textContent = cmdStepperDraft.toFixed(1);
+                const compC = document.getElementById('compCState');
+                if (compC) compC.textContent = 'Value: ' + cmdStepperDraft.toFixed(1);
             }
             pushCmdRecent(cmdStepperAction.id);
             showCmdToast(cmdStepperAction.label.replace(/\u2026$/, '') + ': ' + cmdStepperDraft + ' ' + cmdStepperAction.unit);
@@ -1308,7 +1285,7 @@
         // ============================================================
         // Initial state
         // ============================================================
-        setPhase('plant', document.querySelector('.phase-step.active'));
+        setPhase('phase-c', document.querySelector('.phase-step.active'));
 
         // ============================================================
         // Auto-scale to fit window (mirrors generic wireframe)
