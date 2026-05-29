@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6844 MultiSep — Focus + Dock HMI (concept B)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; background-color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .wf-container {
+            width: 1280px; height: 800px; background: #fff;
+            border: 2px solid #000;
+            display: grid; grid-template-rows: 56px 1fr 116px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            position: relative; overflow: hidden;
+        }
+        button {
+            font-family: 'Courier New', Courier, monospace; font-weight: bold;
+            border: 2px solid #333; background: #eee; color: #111; cursor: pointer;
+        }
+        button:hover { background: #ddd; }
+
+        /* ----- Top status ribbon ----- */
+        .ribbon {
+            display: flex; align-items: center; gap: 14px;
+            padding: 0 16px; border-bottom: 2px solid #333; background: #fafafa;
+        }
+        .brand-link { display: flex; align-items: center; text-decoration: none; }
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .ribbon .id { font-size: 12px; color: #333; }
+        .mode-strip { display: flex; border: 2px solid #333; }
+        .mode-strip button {
+            border: none; border-right: 1px solid #333; background: #eee; color: #333;
+            min-width: 92px; height: 34px; font-size: 12px;
+        }
+        .mode-strip button:last-child { border-right: none; }
+        .mode-strip button.active { background: #333; color: #fff; }
+        .ribbon .spacer { flex: 1; }
+        .kpi-inline { display: flex; gap: 18px; }
+        .kpi-inline .kpi { font-size: 12px; font-family: sans-serif; color: #555; display: flex; flex-direction: column; line-height: 1.2; }
+        .kpi-inline .kpi b { font-family: 'Courier New', monospace; font-size: 14px; color: #111; }
+        .kpi-inline .kpi.alarm b { color: #b71c1c; }
+
+        /* ----- Stage ----- */
+        .stage { position: relative; background: #eef0f0; overflow: hidden; }
+        .stage-label {
+            position: absolute; top: 8px; left: 14px; font-size: 10px; color: #888;
+            font-family: sans-serif; text-transform: uppercase; letter-spacing: 0.06em; z-index: 4;
+        }
+
+        /* Overview view */
+        .overview { position: absolute; inset: 0; display: grid; grid-template-columns: 1.3fr 1fr; }
+        .overview .photo {
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+        }
+        .overview .photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .overview .summary {
+            border-left: 2px dashed #bbb; padding: 30px 28px; display: flex; flex-direction: column;
+            background: #fff;
+        }
+        .summary-eyebrow {
+            font-size: 11px; color: #2e7d32; font-family: sans-serif; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 0.08em;
+        }
+        .summary-title { font-size: 26px; margin-top: 6px; }
+        .summary-text { font-size: 13px; font-family: sans-serif; color: #444; line-height: 1.5; margin-top: 10px; }
+        .summary-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 12px; }
+        .big-btn {
+            min-width: 150px; min-height: 84px; padding: 12px 16px; font-size: 16px;
+            background: #eee; border: 2px solid #333; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 5px; text-align: center; line-height: 1.2;
+            position: relative; overflow: hidden;
+        }
+        .big-btn small { font-size: 11px; font-weight: normal; color: #666; font-family: sans-serif; }
+        .big-btn.primary { background: #2e7d32; color: #fff; border-color: #1b5e20; }
+        .big-btn.primary small { color: #d8f0d8; }
+        .big-btn.danger { background: #c62828; color: #fff; border-color: #8e0000; }
+        .big-btn.danger small { color: #fcd6d6; }
+        .big-btn.holdable::after { content: ''; position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: #1b5e20; }
+        .big-btn.holding { background: #2e7d32; color: #fff; border-color: #1b5e20; }
+        .big-btn.holding small { color: #d8f0d8; }
+        .big-btn.holding::after { animation: hold 1.5s linear forwards; }
+        @keyframes hold { to { width: 100%; } }
+
+        /* Subsystem detail view */
+        .detail { position: absolute; inset: 0; display: none; flex-direction: column; background: #fff; }
+        .detail.show { display: flex; }
+        .detail-head {
+            display: flex; align-items: center; gap: 14px; padding: 18px 24px 0;
+        }
+        .detail-title { font-size: 24px; }
+        .detail-health {
+            font-size: 11px; font-family: sans-serif; padding: 3px 10px; border: 2px solid #2e7d32;
+            color: #1b5e20; background: #e7f5e8; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .detail-health.warn { border-color: #c89000; color: #7a5b00; background: #fff4cc; }
+        .detail-tabs { display: flex; gap: 0; padding: 14px 24px 0; border-bottom: 2px solid #333; }
+        .detail-tabs button {
+            border: 2px solid #333; border-bottom: none; background: #eee; color: #444;
+            min-width: 110px; height: 40px; font-size: 13px; margin-right: 6px;
+            position: relative; top: 2px;
+        }
+        .detail-tabs button.active { background: #fff; color: #111; }
+        .detail-body { flex: 1; padding: 22px 24px; overflow-y: auto; }
+        .readout-row {
+            display: flex; justify-content: space-between; border-bottom: 1px dashed #ccc;
+            padding: 10px 0; font-size: 14px;
+        }
+        .readout-row .k { color: #666; font-family: sans-serif; font-size: 13px; }
+        .readout-row .v { font-weight: bold; }
+        .adjust-block { margin-bottom: 22px; }
+        .adjust-block .adj-label { font-size: 13px; font-family: sans-serif; color: #444; margin-bottom: 8px; }
+        .adjust-row { display: flex; align-items: center; gap: 12px; }
+        .adjust-row .adj-val { font-size: 26px; min-width: 130px; }
+        .adjust-row button { min-width: 56px; min-height: 50px; font-size: 18px; }
+        .help-text {
+            background: #f0f7ff; border: 1px dashed #6699cc; padding: 12px 14px;
+            font-family: sans-serif; font-size: 13px; color: #234; line-height: 1.5;
+        }
+
+        /* ----- Dock ----- */
+        .dock {
+            display: flex; gap: 0; border-top: 2px solid #333; background: #f4f4f4;
+            overflow-x: auto;
+        }
+        .dock-tile {
+            flex: 1; min-width: 150px; border: none; border-right: 1px solid #bbb;
+            background: #f4f4f4; padding: 12px 14px; cursor: pointer;
+            display: flex; flex-direction: column; gap: 4px; align-items: flex-start;
+            text-align: left;
+        }
+        .dock-tile:last-child { border-right: none; }
+        .dock-tile:hover { background: #e9e9e9; }
+        .dock-tile.active { background: #333; color: #fff; }
+        .dock-tile .tile-top { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+        .dock-tile .tile-dot { width: 9px; height: 9px; border-radius: 50%; background: #2e7d32; flex-shrink: 0; }
+        .dock-tile .tile-dot.warn { background: #c89000; }
+        .dock-tile.active .tile-dot { box-shadow: 0 0 0 2px #fff; }
+        .dock-tile .tile-sub { font-size: 11px; font-family: sans-serif; color: #777; font-weight: normal; }
+        .dock-tile.active .tile-sub { color: #cfcfcf; }
+
+        .toast {
+            position: absolute; bottom: 128px; left: 50%; transform: translateX(-50%);
+            background: #333; color: #fff; padding: 10px 18px; font-size: 13px;
+            font-family: sans-serif; border-radius: 4px; opacity: 0; pointer-events: none;
+            transition: opacity 0.2s; z-index: 30;
+        }
+        .toast.show { opacity: 1; }
+
+        .test-btn { font-size: 11px; padding: 5px 10px; border: 1px solid #555; background: #333; color: #fff; font-family: sans-serif; font-weight: bold; cursor: pointer; }
+        .test-btn:hover { background: #222; }
+        .kpi.warn b { color: #b26a00; }
+        .tile-dot.alarm { background: #b71c1c; }
+        .detail-health.alarm { border-color: #b71c1c; color: #8e0000; background: #f9d6d2; }
+        .ov-fault { margin-top: 14px; border: 2px solid #c89000; background: #fff4cc; color: #7a5b00; padding: 10px 12px; font-family: sans-serif; font-size: 13px; line-height: 1.4; display: none; }
+        .ov-fault.show { display: block; }
+        .ov-fault.alarm { border-color: #b71c1c; background: #fdeceb; color: #7a1c1c; }
+        .ov-fault strong { text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; display: block; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+    <div class="wf-container">
+        <header class="ribbon">
+            <a href="equipment_ui_mockups.html" class="brand-link" title="Back to Equipment UI Mockups">
+                <img class="brand-logo" src="img/SpudnikLogo.svg" alt="Spudnik" width="206" height="50" />
+            </a>
+            <span class="id">6844 MultiSep</span>
+            <div class="mode-strip" role="group" aria-label="Machine mode">
+                <button type="button" data-mode="transport" onclick="setMode('transport')">Transport</button>
+                <button type="button" class="active" data-mode="field" onclick="setMode('field')">Field</button>
+                <button type="button" data-mode="setup" onclick="setMode('setup')">Setup</button>
+            </div>
+            <div class="spacer"></div>
+            <button type="button" class="test-btn" onclick="openTest()" title="Open the Test control page to inject PTO / fault conditions">Test &#9656;</button>
+            <div class="kpi-inline">
+                <span class="kpi" id="kpiPtoWrap">PTO<b id="kpiPto">535 rpm</b></span>
+                <span class="kpi">Ground<b id="kpiGround">0.0 mph</b></span>
+                <span class="kpi" id="kpiOilWrap">Oil<b id="kpiOil">198&deg;F</b></span>
+                <span class="kpi" id="kpiAlarmWrap">Alarms<b id="kpiAlarm">0</b></span>
+            </div>
+        </header>
+
+        <section class="stage" aria-label="Focus stage">
+            <div class="stage-label" id="stageLabel">Overview</div>
+
+            <div id="overview" class="overview">
+                <div class="photo"><img src="img/6844_R_ISO_Front.png" alt="Spudnik 6844 MultiSep harvester" /></div>
+                <div class="summary">
+                    <div class="summary-eyebrow" id="ovEyebrow">Now</div>
+                    <h1 class="summary-title" id="ovTitle">&mdash;</h1>
+                    <p class="summary-text" id="ovText"></p>
+                    <div class="ov-fault" id="ovFault"></div>
+                    <div class="summary-actions" id="ovActions"></div>
+                </div>
+            </div>
+
+            <div id="detail" class="detail">
+                <div class="detail-head">
+                    <h1 class="detail-title" id="detailTitle">Subsystem</h1>
+                    <span class="detail-health" id="detailHealth">OK</span>
+                </div>
+                <div class="detail-tabs" role="tablist">
+                    <button type="button" data-tab="status" class="active" onclick="setTab('status')">Status</button>
+                    <button type="button" data-tab="adjust" onclick="setTab('adjust')">Adjust</button>
+                    <button type="button" data-tab="help" onclick="setTab('help')">Help</button>
+                </div>
+                <div class="detail-body" id="detailBody"></div>
+            </div>
+        </section>
+
+        <nav class="dock" id="dock" aria-label="Subsystems"></nav>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+        const HOLD_MS = 1500;
+        const machine = { mode: 'field', boomFolded: true, running: false, view: 'overview', subsystem: null, tab: 'status',
+            pto: 535, oilTemp: 198, groundSpeed: 0, chainSpeed: 265, faults: [] };
+
+        function getTopFault() {
+            return machine.faults.find(function (f) { return f.severity === 'alarm'; })
+                || machine.faults.find(function (f) { return f.severity === 'warn'; }) || null;
+        }
+        function subHealth(id) {
+            const f = machine.faults.find(function (x) { return x.component === id; });
+            if (f) return f.severity === 'alarm' ? 'alarm' : 'warn';
+            return SUBSYSTEMS[id].health();
+        }
+
+        const SUBSYSTEMS = {
+            boom: { name: 'Boom / fill', sub: () => machine.boomFolded ? 'Folded' : 'Unfolded',
+                health: () => (machine.mode === 'field' && machine.boomFolded) ? 'warn' : 'ok',
+                status: () => [['Fold state', machine.boomFolded ? 'Folded' : 'Unfolded'], ['Boom drive', machine.boomFolded ? 'Disabled' : 'Enabled'], ['Fill elevator', machine.boomFolded ? 'Off' : 'Ready']],
+                adjust: [], help: 'Boom folded disables boom drive and the fill elevator until it is unfolded (hold-to-run). Fold for road travel.' },
+            digger: { name: 'Digger', sub: () => '850 / 900 psi', health: () => 'warn',
+                status: () => [['Nose pressure', '850 / 900 psi'], ['Coulters', 'Down'], ['Depth wheels', 'Auto'], ['Hump', 'Auto']],
+                adjust: [{ label: 'Nose pressure target', val: 900, unit: 'psi', step: 25 }],
+                help: 'Set nose pressure target for digging conditions. Save a digger preset to recall nose, hump, coulter, and depth defaults.' },
+            chains: { name: 'Chains', sub: () => machine.running ? machine.chainSpeed + ' fpm' : '0 fpm', health: () => 'ok',
+                status: () => [['Master speed', (machine.running ? machine.chainSpeed : 0) + ' / ' + machine.chainSpeed + ' fpm'], ['Speed mode', 'Fixed'], ['Primary shaker', '60 %'], ['Secondary shaker', '40 %']],
+                adjust: [{ label: 'Master chain speed', val: 265, unit: 'fpm', step: 5 }],
+                help: 'Master chain speed is the primary crop-flow control. A stall alarm appears if speed drops while commanded.' },
+            table: { name: 'Clean table', sub: () => 'Gap 12 mm', health: () => 'ok',
+                status: () => [['Pinch mode', 'On'], ['Gap', '12 mm'], ['Height', '180 mm'], ['Angle', '8\u00b0']],
+                adjust: [{ label: 'Table gap', val: 12, unit: 'mm', step: 1 }],
+                help: 'Cleaning table controls crop quality. The clean preset stores gap, height, angle, and roller mode.' },
+            axle: { name: 'Axle / steer', sub: () => 'Center', health: () => 'ok',
+                status: () => [['Steering', 'Center'], ['Wheel drive', '0 psi'], ['Height L / R', '20 / 22 in'], ['Roll', '0\u00b0']],
+                adjust: [{ label: 'Axle height', val: 35, unit: '%', step: 5 }],
+                help: 'Steering and axle height affect row control, headland turns, and transport constraints.' }
+        };
+        const SUB_ORDER = ['boom', 'digger', 'chains', 'table', 'axle'];
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        function bigBtn(spec, onClick) {
+            const b = document.createElement('button');
+            b.className = 'big-btn' + (spec.primary ? ' primary' : '') + (spec.danger ? ' danger' : '') + (spec.hold ? ' holdable' : '');
+            b.innerHTML = spec.label + (spec.sub ? '<small>' + spec.sub + '</small>' : '');
+            if (spec.hold) bindHold(b, onClick); else b.onclick = onClick;
+            return b;
+        }
+        function bindHold(btn, done) {
+            let timer = null;
+            const start = (e) => { if (e.type === 'mousedown' && e.button !== 0) return; cancel(); btn.classList.add('holding'); timer = setTimeout(() => { timer = null; btn.classList.remove('holding'); done(); }, HOLD_MS); };
+            const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } btn.classList.remove('holding'); };
+            btn.addEventListener('mousedown', start); btn.addEventListener('mouseup', cancel); btn.addEventListener('mouseleave', cancel);
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); }, { passive: false }); btn.addEventListener('touchend', cancel);
+        }
+
+        /* ----- Overview summary: the single primary operate action for current mode+state ----- */
+        function renderOverview() {
+            const eyebrow = document.getElementById('ovEyebrow');
+            const title = document.getElementById('ovTitle');
+            const text = document.getElementById('ovText');
+            const actions = document.getElementById('ovActions');
+            actions.innerHTML = '';
+
+            if (machine.mode === 'setup') {
+                eyebrow.textContent = 'Setup'; title.textContent = 'Configure presets';
+                text.textContent = 'Machine controls are disabled. Recall or save presets; open a subsystem below to edit its setpoints.';
+                ['Digger preset', 'Clean preset'].forEach(l => actions.appendChild(bigBtn({ label: l, sub: 'save / recall' }, () => toast(l + ' (mock)'))));
+                return;
+            }
+            if (machine.mode === 'transport') {
+                if (!machine.boomFolded) {
+                    eyebrow.textContent = 'Do first'; title.textContent = 'Fold the boom';
+                    text.textContent = 'The boom must be folded before road travel. Hold Fold until the sensor confirms closed.';
+                    actions.appendChild(bigBtn({ label: 'Fold Boom', sub: 'hold 1.5 s', hold: true, primary: true }, () => { machine.boomFolded = true; toast('Boom folded'); render(); }));
+                    return;
+                }
+                eyebrow.textContent = 'Ready'; title.textContent = 'Ready for travel';
+                text.textContent = 'Boom folded. Use the Axle / steer subsystem to center steering and set ride height.';
+                actions.appendChild(bigBtn({ label: 'Axle / Steer', sub: 'open controls' }, () => { selectSubsystem('axle'); }));
+                return;
+            }
+            /* field */
+            if (machine.boomFolded) {
+                eyebrow.textContent = 'Do first'; title.textContent = 'Unfold the boom';
+                text.textContent = 'Digging, chains, and the fill elevator are locked out while the boom is folded. Hold Unfold until the sensor confirms.';
+                actions.appendChild(bigBtn({ label: 'Unfold Boom', sub: 'hold 1.5 s', hold: true, primary: true }, () => { machine.boomFolded = false; toast('Boom unfolded'); render(); }));
+                return;
+            }
+            if (!machine.running) {
+                eyebrow.textContent = 'Ready'; title.textContent = 'Ready to dig';
+                text.textContent = 'Boom open, interlocks clear. Start to engage crop flow.';
+                actions.appendChild(bigBtn({ label: 'Start', sub: 'engage crop flow', primary: true }, () => { machine.running = true; toast('Crop flow started'); render(); }));
+                actions.appendChild(bigBtn({ label: 'Stop All', sub: 'hydraulic + PTO', danger: true }, () => { machine.running = false; toast('Stop All (mock)'); render(); }));
+                return;
+            }
+            eyebrow.textContent = 'Running'; title.textContent = 'Digging — crop flowing';
+            text.textContent = 'Crop flow is active. End the pass at the headland before turning.';
+            actions.appendChild(bigBtn({ label: 'End', sub: 'pause flow for turn', primary: true }, () => { machine.running = false; toast('Flow paused'); render(); }));
+            actions.appendChild(bigBtn({ label: 'Stop All', sub: 'hydraulic + PTO', danger: true }, () => { machine.running = false; toast('Stop All (mock)'); render(); }));
+        }
+
+        /* ----- Subsystem detail with inline Status / Adjust / Help tabs ----- */
+        function renderDetail() {
+            const s = SUBSYSTEMS[machine.subsystem];
+            if (!s) return;
+            document.getElementById('detailTitle').textContent = s.name;
+            const health = document.getElementById('detailHealth');
+            const h = subHealth(machine.subsystem);
+            health.textContent = h === 'alarm' ? 'Alarm' : (h === 'warn' ? 'Attention' : 'OK');
+            health.className = 'detail-health' + (h === 'alarm' ? ' alarm' : (h === 'warn' ? ' warn' : ''));
+            document.querySelectorAll('.detail-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === machine.tab));
+
+            const body = document.getElementById('detailBody');
+            body.innerHTML = '';
+            if (machine.tab === 'status') {
+                s.status().forEach(([k, v]) => {
+                    body.innerHTML += '<div class="readout-row"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+                });
+            } else if (machine.tab === 'adjust') {
+                if (!s.adjust.length) {
+                    body.innerHTML = '<div class="help-text">No adjustable setpoints. This subsystem is controlled from Overview (fold / unfold).</div>';
+                } else {
+                    s.adjust.forEach((a, i) => {
+                        const block = document.createElement('div');
+                        block.className = 'adjust-block';
+                        block.innerHTML = '<div class="adj-label">' + a.label + '</div>';
+                        const row = document.createElement('div');
+                        row.className = 'adjust-row';
+                        const dec = document.createElement('button'); dec.textContent = '\u2212';
+                        const val = document.createElement('div'); val.className = 'adj-val'; val.textContent = a.val + ' ' + a.unit;
+                        const inc = document.createElement('button'); inc.textContent = '+';
+                        dec.onclick = () => { a.val -= a.step; val.textContent = a.val + ' ' + a.unit; };
+                        inc.onclick = () => { a.val += a.step; val.textContent = a.val + ' ' + a.unit; };
+                        const apply = document.createElement('button'); apply.textContent = 'Apply'; apply.style.minWidth = '90px';
+                        apply.onclick = () => toast(a.label + ': ' + a.val + ' ' + a.unit);
+                        row.appendChild(dec); row.appendChild(val); row.appendChild(inc); row.appendChild(apply);
+                        block.appendChild(row);
+                        body.appendChild(block);
+                    });
+                }
+            } else {
+                body.innerHTML = '<div class="help-text">' + s.help + '</div>';
+            }
+        }
+
+        function renderDock() {
+            const dock = document.getElementById('dock');
+            dock.innerHTML = '';
+            const overviewTile = document.createElement('button');
+            overviewTile.className = 'dock-tile' + (machine.view === 'overview' ? ' active' : '');
+            overviewTile.innerHTML = '<span class="tile-top">Overview</span><span class="tile-sub">' + modeWord() + ' \u00b7 primary task</span>';
+            overviewTile.onclick = () => { machine.view = 'overview'; machine.subsystem = null; render(); };
+            dock.appendChild(overviewTile);
+            SUB_ORDER.forEach(id => {
+                const s = SUBSYSTEMS[id];
+                const tile = document.createElement('button');
+                tile.className = 'dock-tile' + (machine.view === 'detail' && machine.subsystem === id ? ' active' : '');
+                tile.innerHTML = '<span class="tile-top"><span class="tile-dot ' + subHealth(id) + '"></span>' + s.name + '</span><span class="tile-sub">' + s.sub() + '</span>';
+                tile.onclick = () => selectSubsystem(id);
+                dock.appendChild(tile);
+            });
+        }
+
+        function selectSubsystem(id) { machine.view = 'detail'; machine.subsystem = id; machine.tab = 'status'; render(); }
+        function setTab(tab) { machine.tab = tab; renderDetail(); }
+        function modeWord() { return { transport: 'Transport', field: 'Field', setup: 'Setup' }[machine.mode]; }
+
+        function setMode(mode) {
+            machine.mode = mode; machine.view = 'overview'; machine.subsystem = null;
+            document.querySelectorAll('.mode-strip button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+            render();
+        }
+
+        function render() {
+            document.getElementById('overview').style.display = machine.view === 'overview' ? 'grid' : 'none';
+            document.getElementById('detail').classList.toggle('show', machine.view === 'detail');
+            document.getElementById('stageLabel').textContent = machine.view === 'overview' ? 'Overview \u2014 ' + modeWord() : SUBSYSTEMS[machine.subsystem].name;
+
+            document.getElementById('kpiPto').textContent = Math.round(machine.pto) + ' rpm';
+            document.getElementById('kpiOil').innerHTML = Math.round(machine.oilTemp) + '&deg;F';
+            document.getElementById('kpiGround').textContent = machine.groundSpeed.toFixed(1) + ' mph';
+            const ptoWrap = document.getElementById('kpiPtoWrap');
+            ptoWrap.classList.toggle('alarm', machine.pto === 0 && machine.mode === 'field');
+            ptoWrap.classList.toggle('warn', machine.pto > 0 && machine.pto < 450);
+            const oilWrap = document.getElementById('kpiOilWrap');
+            oilWrap.classList.toggle('alarm', machine.oilTemp >= 225);
+            oilWrap.classList.toggle('warn', machine.oilTemp >= 210 && machine.oilTemp < 225);
+
+            const n = machine.faults.length;
+            const hasAlarm = machine.faults.some(function (f) { return f.severity === 'alarm'; });
+            const alarmWrap = document.getElementById('kpiAlarmWrap');
+            document.getElementById('kpiAlarm').textContent = String(n);
+            alarmWrap.classList.toggle('alarm', hasAlarm);
+            alarmWrap.classList.toggle('warn', !hasAlarm && n > 0);
+
+            if (machine.view === 'overview') renderOverview(); else renderDetail();
+            renderDock();
+
+            const ovFault = document.getElementById('ovFault');
+            const top = getTopFault();
+            if (machine.view === 'overview' && top) {
+                ovFault.classList.add('show');
+                ovFault.classList.toggle('alarm', top.severity === 'alarm');
+                ovFault.innerHTML = '<strong>' + (top.severity === 'alarm' ? 'Alarm' : 'Warning') + '</strong>' + top.title + (top.recovery ? ' \u2014 ' + top.recovery : '');
+            } else {
+                ovFault.classList.remove('show');
+            }
+
+            broadcastState();
+        }
+
+        // ----- External condition driving (shared Test control page) -----
+        const SCENARIO_CATALOG = [
+            { name: 'clear',        label: 'All clear / reset' },
+            { name: 'pto-stop',     label: 'PTO stopped' },
+            { name: 'pto-low',      label: 'PTO speed low (warn)' },
+            { name: 'oil-overtemp', label: 'Hydraulic oil over-temp (alarm)' },
+            { name: 'chain-stall',  label: 'Primary chain stalled (alarm)' },
+            { name: 'boom-fault',   label: 'Boom position sensor fault (alarm)' },
+            { name: 'digger-press', label: 'Digger nose low pressure (warn)' }
+        ];
+        const SCENARIOS = {
+            'clear': () => ({ pto: 535, oilTemp: 198, groundSpeed: machine.running ? 2.4 : 0, faults: [] }),
+            'pto-stop': () => ({ pto: 0, groundSpeed: 0, runEnabled: false, faults: [{ id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO stopped', recovery: 'Re-engage PTO to resume crop flow' }] }),
+            'pto-low': () => ({ pto: 320, faults: [{ id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO speed low (320 rpm)', recovery: 'Raise engine RPM toward 540 rpm target' }] }),
+            'oil-overtemp': () => ({ oilTemp: 232, faults: [{ id: 'oil', severity: 'alarm', component: 'hydraulics', title: 'Hydraulic oil over-temp (232 \u00b0F)', recovery: 'Reduce load; idle to cool below 210 \u00b0F' }] }),
+            'chain-stall': () => ({ faults: [{ id: 'chain', severity: 'alarm', component: 'chains', title: 'Primary chain stalled', recovery: 'Clear obstruction, reverse chain if safe, then resume' }] }),
+            'boom-fault': () => ({ faults: [{ id: 'boom', severity: 'alarm', component: 'boom', title: 'Boom position sensor fault', recovery: 'Boom motion disabled; check sensor wiring' }] }),
+            'digger-press': () => ({ faults: [{ id: 'digger', severity: 'warn', component: 'digger', title: 'Digger nose pressure low', recovery: 'Check relief setting and supply pressure' }] })
+        };
+        function applyScenario(name) { const fn = SCENARIOS[name]; if (fn) applyState(fn()); }
+        function applyState(patch) {
+            if (!patch || typeof patch !== 'object') return;
+            if ('topMode' in patch) { machine.mode = patch.topMode; machine.view = 'overview'; machine.subsystem = null; document.querySelectorAll('.mode-strip button').forEach(b => b.classList.toggle('active', b.dataset.mode === machine.mode)); }
+            if ('boomFolded' in patch) machine.boomFolded = patch.boomFolded;
+            if ('runEnabled' in patch) { machine.running = patch.runEnabled; if (!('groundSpeed' in patch)) machine.groundSpeed = patch.runEnabled ? 2.4 : 0; }
+            if ('pto' in patch) machine.pto = patch.pto;
+            if ('groundSpeed' in patch) machine.groundSpeed = patch.groundSpeed;
+            if ('oilTemp' in patch) machine.oilTemp = patch.oilTemp;
+            if ('chainSpeed' in patch) machine.chainSpeed = patch.chainSpeed;
+            if ('faults' in patch && Array.isArray(patch.faults)) machine.faults = patch.faults.slice();
+            render();
+        }
+        function snapshot() {
+            return { topMode: machine.mode, boomFolded: machine.boomFolded, runEnabled: machine.running,
+                pto: machine.pto, groundSpeed: machine.groundSpeed, oilTemp: machine.oilTemp, chainSpeed: machine.chainSpeed,
+                steer: 0, axle: 35, faults: machine.faults };
+        }
+        let testWin = null;
+        function broadcastState() { if (testWin && !testWin.closed) { try { testWin.postMessage({ type: 'state', state: snapshot() }, '*'); } catch (e) {} } }
+        function openTest() { testWin = window.open('living_machine_instructor.html', 'instructor', 'width=540,height=860'); }
+        window.addEventListener('message', function (e) {
+            const m = e.data;
+            if (!m || typeof m !== 'object') return;
+            if (m.type === 'hello') { testWin = e.source; try { e.source.postMessage({ type: 'welcome', catalog: SCENARIO_CATALOG, state: snapshot() }, '*'); } catch (err) {} return; }
+            if (m.type === 'set') { applyState(m.patch); return; }
+            if (m.type === 'scenario') { applyScenario(m.name); return; }
+            if (m.type === 'clear-faults') { applyState({ faults: [] }); return; }
+        });
+
+        render();
+
+        function scaleFit() {
+            const c = document.querySelector('.wf-container');
+            const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 800, 1);
+            c.style.transform = 'scale(' + scale + ')'; c.style.position = 'absolute';
+            c.style.left = ((window.innerWidth - 1280 * scale) / 2) + 'px';
+            c.style.top = ((window.innerHeight - 800 * scale) / 2) + 'px';
+            c.style.transformOrigin = 'top left';
+        }
+        window.addEventListener('resize', scaleFit);
+        setTimeout(scaleFit, 50);
+    </script>
+</body>
+</html>

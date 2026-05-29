@@ -157,6 +157,25 @@
             font-size: 11px;
             color: #444;
         }
+        .state-banner.alarm {
+            background: #fdeceb;
+            border-bottom-color: #e0a3a0;
+            color: #7a1c1c;
+        }
+        .state-banner.alarm strong { color: #b71c1c; }
+
+        .instructor-btn {
+            margin-left: 8px;
+            font-size: 11px;
+            padding: 4px 9px;
+            border: 1px solid #555;
+            background: #333;
+            color: #fff;
+            font-family: sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .instructor-btn:hover { background: #222; }
 
         .phase-strip {
             display: flex;
@@ -958,6 +977,7 @@
                     <span>6844 MultiSep</span>
                     <span>SN: 6844-55-28 | SW: v2.5.1</span>
                     <span style="font-family:sans-serif;font-size:11px;color:#777;" title="Primary job: dig, clean, move crop through fill path">Crop-flow map</span>
+                    <button type="button" class="instructor-btn" onclick="openInstructor()" title="Open the Test control page to inject PTO / fault conditions">Test &#9656;</button>
                 </div>
                 <div class="hud-kpis" role="group" aria-label="Always-visible KPIs (tap to inspect)">
                     <button type="button" class="hud-kpi" onclick="openInspectorFor('hydraulics')">
@@ -1003,7 +1023,7 @@
         </header>
 
         <div id="stateBanner" class="state-banner" role="status" aria-live="polite">
-            <strong>Warning</strong>
+            <strong id="stateBannerLabel">Warning</strong>
             <span id="stateBannerText">Boom folded. Unfold before digging.</span>
             <span class="state-banner-recovery" id="stateBannerRecovery">Recovery: Hold Unfold until position sensor confirms open</span>
         </div>
@@ -1221,6 +1241,11 @@
             topMode: 'field',
             boomFolded: true,
             runEnabled: false,
+            pto: 535,
+            groundSpeed: 0,
+            oilTemp: 198,
+            chainSpeed: 265,
+            faults: [],
             transport: {
                 axleHeightPercent: 35,
                 steerPosition: 0
@@ -1391,6 +1416,16 @@
                 wrap.appendChild(steerWrap);
             }
 
+            ['boom', 'chains', 'digger', 'axle', 'table'].forEach(function (comp) {
+                const hot = document.querySelector('.hotspot[data-component="' + comp + '"]');
+                if (!hot) return;
+                const f = machine.faults.find(function (x) { return x.component === comp; });
+                if (f) hot.dataset.health = (f.severity === 'alarm') ? 'error' : 'warn';
+            });
+
+            updateKpis();
+            broadcastState();
+
             if (currentInspectorComponent) renderInspector(currentInspectorComponent);
         }
 
@@ -1399,21 +1434,31 @@
             const root = document.querySelector('.wf-container');
             let cfg = null;
 
-            if (machine.topMode === 'field' && machine.boomFolded) {
-                cfg = { text: 'Boom folded. Unfold before digging.', recovery: 'Use Boom Unfold (hold until sensor confirms)' };
+            const alarmFault = machine.faults.find(function (f) { return f.severity === 'alarm'; });
+            const warnFault = machine.faults.find(function (f) { return f.severity === 'warn'; });
+            const topFault = alarmFault || warnFault;
+
+            if (topFault) {
+                cfg = { kind: topFault.severity, text: topFault.title + '.', recovery: topFault.recovery || '' };
+            } else if (machine.topMode === 'field' && machine.boomFolded) {
+                cfg = { kind: 'warn', text: 'Boom folded. Unfold before digging.', recovery: 'Use Boom Unfold (hold until sensor confirms)' };
             } else if (machine.topMode === 'transport' && !machine.boomFolded) {
-                cfg = { text: 'Boom not folded. Fold for Transport mode.', recovery: 'Use Fold boom before road travel' };
+                cfg = { kind: 'warn', text: 'Boom not folded. Fold for Transport mode.', recovery: 'Use Fold boom before road travel' };
             } else if (machine.topMode === 'setup') {
-                cfg = { text: 'Controls disabled in Setup mode.', recovery: 'Switch to Field or Transport to run the machine' };
+                cfg = { kind: 'info', text: 'Controls disabled in Setup mode.', recovery: 'Switch to Field or Transport to run the machine' };
             }
 
+            banner.classList.remove('alarm');
             if (!cfg) {
                 banner.classList.remove('visible');
                 if (root) root.classList.remove('banner-visible');
                 return;
             }
+            const label = cfg.kind === 'alarm' ? 'Alarm' : (cfg.kind === 'info' ? 'Note' : 'Warning');
+            document.getElementById('stateBannerLabel').textContent = label;
             document.getElementById('stateBannerText').textContent = cfg.text;
-            document.getElementById('stateBannerRecovery').textContent = cfg.recovery;
+            document.getElementById('stateBannerRecovery').textContent = cfg.recovery ? ('Recovery: ' + cfg.recovery) : '';
+            if (cfg.kind === 'alarm') banner.classList.add('alarm');
             banner.classList.add('visible');
             if (root) root.classList.add('banner-visible');
         }
@@ -1546,13 +1591,153 @@
             updateCmdContextHint();
         }
 
+        function syncModeButtons() {
+            document.querySelectorAll('.mode-strip .phase-step').forEach(function (el) {
+                el.classList.toggle('active', el.dataset.mode === machine.topMode);
+            });
+        }
+
         function setTopMode(mode, btn) {
             machine.topMode = mode;
-            document.querySelectorAll('.mode-strip .phase-step').forEach(function (el) {
-                el.classList.toggle('active', el.dataset.mode === mode);
-            });
+            syncModeButtons();
             renderActionBar();
         }
+
+        // ---------------------------------------------------------------
+        // External condition driving (PTO, oil temp, faults, scenarios).
+        // The Instructor control page drives this via window.postMessage.
+        // ---------------------------------------------------------------
+        const SCENARIO_CATALOG = [
+            { name: 'clear',        label: 'All clear / reset' },
+            { name: 'pto-stop',     label: 'PTO stopped' },
+            { name: 'pto-low',      label: 'PTO speed low (warn)' },
+            { name: 'oil-overtemp', label: 'Hydraulic oil over-temp (alarm)' },
+            { name: 'chain-stall',  label: 'Primary chain stalled (alarm)' },
+            { name: 'boom-fault',   label: 'Boom position sensor fault (alarm)' },
+            { name: 'digger-press', label: 'Digger nose low pressure (warn)' }
+        ];
+
+        const SCENARIOS = {
+            'clear': function () {
+                return { pto: 535, oilTemp: 198, groundSpeed: machine.runEnabled ? 2.4 : 0, faults: [] };
+            },
+            'pto-stop': function () {
+                return { pto: 0, groundSpeed: 0, runEnabled: false, faults: [
+                    { id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO stopped', recovery: 'Re-engage PTO to resume crop flow' }] };
+            },
+            'pto-low': function () {
+                return { pto: 320, faults: [
+                    { id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO speed low (320 rpm)', recovery: 'Raise engine RPM toward 540 rpm target' }] };
+            },
+            'oil-overtemp': function () {
+                return { oilTemp: 232, faults: [
+                    { id: 'oil', severity: 'alarm', component: 'hydraulics', title: 'Hydraulic oil over-temp (232 \u00b0F)', recovery: 'Reduce load; idle to cool below 210 \u00b0F' }] };
+            },
+            'chain-stall': function () {
+                return { faults: [
+                    { id: 'chain', severity: 'alarm', component: 'chains', title: 'Primary chain stalled', recovery: 'Clear obstruction, reverse chain if safe, then resume' }] };
+            },
+            'boom-fault': function () {
+                return { faults: [
+                    { id: 'boom', severity: 'alarm', component: 'boom', title: 'Boom position sensor fault', recovery: 'Boom motion disabled; check sensor wiring' }] };
+            },
+            'digger-press': function () {
+                return { faults: [
+                    { id: 'digger', severity: 'warn', component: 'digger', title: 'Digger nose pressure low', recovery: 'Check relief setting and supply pressure' }] };
+            }
+        };
+
+        function applyScenario(name) {
+            const fn = SCENARIOS[name];
+            if (fn) applyState(fn());
+        }
+
+        function applyState(patch) {
+            if (!patch || typeof patch !== 'object') return;
+            if ('topMode' in patch) { machine.topMode = patch.topMode; syncModeButtons(); }
+            if ('boomFolded' in patch) machine.boomFolded = patch.boomFolded;
+            if ('runEnabled' in patch) {
+                machine.runEnabled = patch.runEnabled;
+                if (!('groundSpeed' in patch)) machine.groundSpeed = patch.runEnabled ? 2.4 : 0;
+            }
+            if ('pto' in patch) machine.pto = patch.pto;
+            if ('groundSpeed' in patch) machine.groundSpeed = patch.groundSpeed;
+            if ('oilTemp' in patch) machine.oilTemp = patch.oilTemp;
+            if ('chainSpeed' in patch) machine.chainSpeed = patch.chainSpeed;
+            if ('steer' in patch) machine.transport.steerPosition = patch.steer;
+            if ('axle' in patch) machine.transport.axleHeightPercent = patch.axle;
+            if ('faults' in patch && Array.isArray(patch.faults)) machine.faults = patch.faults.slice();
+            renderActionBar();
+        }
+
+        function updateKpis() {
+            setKpi('kpiPto', Math.round(machine.pto) + ' rpm');
+            setKpi('kpiGround', machine.groundSpeed.toFixed(1) + ' mph');
+            setKpi('kpiChain', machine.chainSpeed + ' fpm');
+            setKpi('kpiSteer', getSteerLabel());
+            setKpi('kpiOil', Math.round(machine.oilTemp) + '\u00b0F');
+
+            toneKpi('kpiOil', machine.oilTemp >= 225 ? 'alarm' : (machine.oilTemp >= 210 ? 'warn' : ''));
+            toneKpi('kpiPto', (machine.pto === 0 && machine.topMode === 'field') ? 'alarm'
+                : (machine.pto > 0 && machine.pto < 450 ? 'warn' : ''));
+
+            const n = machine.faults.length;
+            setKpi('kpiAlarms', String(n));
+            const hasAlarm = machine.faults.some(function (f) { return f.severity === 'alarm'; });
+            toneKpi('kpiAlarms', hasAlarm ? 'alarm' : (n > 0 ? 'warn' : ''));
+        }
+
+        function setKpi(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+        function toneKpi(id, tone) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('warn', 'alarm');
+            if (tone) el.classList.add(tone);
+        }
+
+        // ----- postMessage link to the Instructor control page -----
+        let controlWin = null;
+
+        function snapshot() {
+            return {
+                topMode: machine.topMode,
+                boomFolded: machine.boomFolded,
+                runEnabled: machine.runEnabled,
+                pto: machine.pto,
+                groundSpeed: machine.groundSpeed,
+                oilTemp: machine.oilTemp,
+                chainSpeed: machine.chainSpeed,
+                steer: machine.transport.steerPosition,
+                axle: machine.transport.axleHeightPercent,
+                faults: machine.faults
+            };
+        }
+
+        function broadcastState() {
+            if (controlWin && !controlWin.closed) {
+                try { controlWin.postMessage({ type: 'state', state: snapshot() }, '*'); } catch (e) {}
+            }
+        }
+
+        function openInstructor() {
+            controlWin = window.open('living_machine_instructor.html', 'instructor', 'width=540,height=860');
+        }
+
+        window.addEventListener('message', function (e) {
+            const m = e.data;
+            if (!m || typeof m !== 'object') return;
+            if (m.type === 'hello') {
+                controlWin = e.source;
+                try { e.source.postMessage({ type: 'welcome', catalog: SCENARIO_CATALOG, state: snapshot() }, '*'); } catch (err) {}
+                return;
+            }
+            if (m.type === 'set') { applyState(m.patch); return; }
+            if (m.type === 'scenario') { applyScenario(m.name); return; }
+            if (m.type === 'clear-faults') { applyState({ faults: [] }); return; }
+        });
 
         // Touch-first actions overlay (chips + recents + stepper)
         const CMD_CHIPS = [
@@ -1794,6 +1979,7 @@
             if (!cmdStepperAction) return;
             cmdStepperAction.value = cmdStepperDraft;
             if (cmdStepperAction.id === 'chain-speed') {
+                machine.chainSpeed = cmdStepperDraft;
                 const chainVal = document.getElementById('kpiChain');
                 if (chainVal) chainVal.textContent = cmdStepperDraft + ' fpm';
                 const hotspot = document.querySelector('.hotspot[data-component="chains"] .hotspot-state');

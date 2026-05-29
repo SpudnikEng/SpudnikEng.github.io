@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6844 Instructor — condition driver</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, 'Segoe UI', sans-serif;
+            background: #14181d;
+            color: #e6e9ec;
+            padding: 14px 16px 28px;
+            min-height: 100vh;
+        }
+        h1 { font-size: 16px; font-weight: 700; }
+        .sub { font-size: 12px; color: #8b949e; margin-top: 2px; }
+
+        .conn {
+            display: flex; align-items: center; gap: 8px;
+            margin: 10px 0 16px; font-size: 12px;
+        }
+        .conn .dot { width: 10px; height: 10px; border-radius: 50%; background: #d13438; }
+        .conn.live .dot { background: #2ea043; }
+        .conn button {
+            margin-left: auto; font-size: 11px; padding: 4px 10px;
+            background: #21262d; color: #e6e9ec; border: 1px solid #3a4048; border-radius: 6px; cursor: pointer;
+        }
+        .conn button:hover { background: #2b323a; }
+
+        .section {
+            border: 1px solid #2b313a; border-radius: 10px;
+            padding: 12px 14px; margin-bottom: 12px; background: #1a1f25;
+        }
+        .section h2 {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+            color: #8b949e; margin-bottom: 10px; font-weight: 700;
+        }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .btn {
+            flex: 1; min-width: 92px; padding: 10px 12px; font-size: 13px; font-weight: 600;
+            background: #21262d; color: #e6e9ec; border: 1px solid #3a4048; border-radius: 8px; cursor: pointer;
+        }
+        .btn:hover { background: #2b323a; }
+        .btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .btn.green.active { background: #2ea043; border-color: #2ea043; }
+        .btn.amber { border-color: #6b5300; }
+        .btn.red { border-color: #7a1f22; }
+        .btn.full { flex-basis: 100%; }
+
+        .slider-block { margin-bottom: 14px; }
+        .slider-block:last-child { margin-bottom: 0; }
+        .slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+        .slider-head .lbl { font-size: 13px; }
+        .slider-head .val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .slider-head .val.warn { color: #e3b341; }
+        .slider-head .val.alarm { color: #f85149; }
+        input[type=range] { width: 100%; accent-color: #2563eb; }
+        .quick { display: flex; gap: 6px; margin-top: 6px; }
+        .quick button {
+            flex: 1; font-size: 11px; padding: 5px 6px; background: #21262d; color: #c9d1d9;
+            border: 1px solid #3a4048; border-radius: 6px; cursor: pointer;
+        }
+        .quick button:hover { background: #2b323a; }
+
+        .scenario-list { display: flex; flex-direction: column; gap: 8px; }
+        .scenario-btn {
+            text-align: left; padding: 11px 12px; font-size: 13px; font-weight: 600;
+            background: #21262d; color: #e6e9ec; border: 1px solid #3a4048; border-radius: 8px; cursor: pointer;
+        }
+        .scenario-btn:hover { background: #2b323a; }
+        .scenario-btn.alarm { border-left: 4px solid #f85149; }
+        .scenario-btn.warn { border-left: 4px solid #e3b341; }
+        .scenario-btn.clear { border-left: 4px solid #2ea043; }
+
+        .faults-now { font-size: 12px; color: #8b949e; margin-top: 8px; min-height: 16px; }
+        .faults-now b { color: #f85149; }
+
+        .hint { font-size: 11px; color: #6e7681; margin-top: 6px; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <h1>Instructor &mdash; condition driver</h1>
+    <div class="sub">Inject conditions into the 6844 Living Machine HMI</div>
+
+    <div id="conn" class="conn">
+        <span class="dot"></span><span id="connText">Not connected</span>
+        <button onclick="hello()">Reconnect</button>
+    </div>
+
+    <div class="section">
+        <h2>Mode</h2>
+        <div class="btn-row" id="modeRow">
+            <button class="btn" data-mode="transport" onclick="setMode('transport')">Transport</button>
+            <button class="btn" data-mode="field" onclick="setMode('field')">Field</button>
+            <button class="btn" data-mode="setup" onclick="setMode('setup')">Setup</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Boom &amp; run</h2>
+        <div class="btn-row">
+            <button class="btn" id="boomFoldBtn" onclick="setVal({boomFolded:true})">Fold boom</button>
+            <button class="btn" id="boomUnfoldBtn" onclick="setVal({boomFolded:false})">Unfold boom</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+            <button class="btn green" id="runOnBtn" onclick="setVal({runEnabled:true})">Run ON</button>
+            <button class="btn" id="runOffBtn" onclick="setVal({runEnabled:false})">Run OFF</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Live values</h2>
+        <div class="slider-block">
+            <div class="slider-head"><span class="lbl">PTO speed</span><span class="val" id="ptoVal">535 rpm</span></div>
+            <input type="range" id="ptoSlider" min="0" max="600" step="5" value="535" oninput="onSlider('pto', this.value)">
+            <div class="quick">
+                <button onclick="quick('pto',0)">Stop (0)</button>
+                <button onclick="quick('pto',320)">Low (320)</button>
+                <button onclick="quick('pto',535)">Run (535)</button>
+            </div>
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><span class="lbl">Hydraulic oil temp</span><span class="val" id="oilVal">198 &deg;F</span></div>
+            <input type="range" id="oilSlider" min="160" max="245" step="1" value="198" oninput="onSlider('oilTemp', this.value)">
+            <div class="quick">
+                <button onclick="quick('oilTemp',198)">Normal (198)</button>
+                <button onclick="quick('oilTemp',214)">High (214)</button>
+                <button onclick="quick('oilTemp',232)">Over-temp (232)</button>
+            </div>
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><span class="lbl">Ground speed</span><span class="val" id="groundVal">0.0 mph</span></div>
+            <input type="range" id="groundSlider" min="0" max="6" step="0.1" value="0" oninput="onSlider('groundSpeed', this.value)">
+        </div>
+        <div class="slider-block">
+            <div class="slider-head"><span class="lbl">Steering</span><span class="val" id="steerVal">Center</span></div>
+            <input type="range" id="steerSlider" min="-100" max="100" step="4" value="0" oninput="onSlider('steer', this.value)">
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Conditions &amp; faults</h2>
+        <div class="scenario-list" id="scenarioList">
+            <div class="hint">Connect to the HMI to load condition presets.</div>
+        </div>
+        <button class="btn full" style="margin-top:10px;" onclick="send({type:'clear-faults'})">Clear all faults</button>
+        <div class="faults-now" id="faultsNow"></div>
+    </div>
+
+    <div class="hint">
+        Open this page from the HMI's <b>Test &#9656;</b> button so it can link back.
+        Everything here is mock and drives the display in real time via window messaging.
+    </div>
+
+    <script>
+        let mirror = {};
+
+        function send(msg) {
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage(msg, '*');
+                return true;
+            }
+            return false;
+        }
+        function hello() { send({ type: 'hello' }); }
+
+        function setConnected(live) {
+            const c = document.getElementById('conn');
+            c.classList.toggle('live', live);
+            document.getElementById('connText').textContent = live ? 'Connected to HMI' : 'Not connected';
+        }
+
+        function setMode(mode) { send({ type: 'set', patch: { topMode: mode } }); }
+        function setVal(patch) { send({ type: 'set', patch: patch }); }
+
+        function onSlider(key, raw) {
+            const num = key === 'groundSpeed' ? parseFloat(raw) : parseInt(raw, 10);
+            const patch = {}; patch[key] = num;
+            send({ type: 'set', patch: patch });
+            reflectLiveLabels(Object.assign({}, mirror, patch));
+        }
+        function quick(key, value) {
+            const el = document.getElementById(key === 'oilTemp' ? 'oilSlider' : (key === 'pto' ? 'ptoSlider' : key + 'Slider'));
+            if (el) el.value = value;
+            const patch = {}; patch[key] = value;
+            send({ type: 'set', patch: patch });
+            reflectLiveLabels(Object.assign({}, mirror, patch));
+        }
+
+        function steerLabel(p) { return p === 0 ? 'Center' : (Math.abs(p) + '% ' + (p < 0 ? 'L' : 'R')); }
+
+        function reflectLiveLabels(s) {
+            if ('pto' in s) {
+                const v = document.getElementById('ptoVal');
+                v.textContent = Math.round(s.pto) + ' rpm';
+                v.className = 'val' + (s.pto === 0 ? ' alarm' : (s.pto < 450 ? ' warn' : ''));
+            }
+            if ('oilTemp' in s) {
+                const v = document.getElementById('oilVal');
+                v.innerHTML = Math.round(s.oilTemp) + ' &deg;F';
+                v.className = 'val' + (s.oilTemp >= 225 ? ' alarm' : (s.oilTemp >= 210 ? ' warn' : ''));
+            }
+            if ('groundSpeed' in s) document.getElementById('groundVal').textContent = Number(s.groundSpeed).toFixed(1) + ' mph';
+            if ('steer' in s) document.getElementById('steerVal').textContent = steerLabel(s.steer);
+        }
+
+        function reflectState(s) {
+            mirror = s;
+            document.querySelectorAll('#modeRow .btn').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.mode === s.topMode);
+            });
+            document.getElementById('boomFoldBtn').classList.toggle('active', s.boomFolded);
+            document.getElementById('boomUnfoldBtn').classList.toggle('active', !s.boomFolded);
+            document.getElementById('runOnBtn').classList.toggle('active', s.runEnabled);
+            document.getElementById('runOffBtn').classList.toggle('active', !s.runEnabled);
+
+            if (document.activeElement !== document.getElementById('ptoSlider')) document.getElementById('ptoSlider').value = s.pto;
+            if (document.activeElement !== document.getElementById('oilSlider')) document.getElementById('oilSlider').value = s.oilTemp;
+            if (document.activeElement !== document.getElementById('groundSlider')) document.getElementById('groundSlider').value = s.groundSpeed;
+            if (document.activeElement !== document.getElementById('steerSlider')) document.getElementById('steerSlider').value = s.steer;
+            reflectLiveLabels(s);
+
+            const fn = document.getElementById('faultsNow');
+            if (s.faults && s.faults.length) {
+                fn.innerHTML = 'Active: ' + s.faults.map(function (f) {
+                    return '<b>' + f.title + '</b>';
+                }).join(', ');
+            } else {
+                fn.textContent = 'No active faults.';
+            }
+        }
+
+        function buildScenarios(catalog) {
+            const list = document.getElementById('scenarioList');
+            list.innerHTML = '';
+            catalog.forEach(function (sc) {
+                const b = document.createElement('button');
+                const tone = sc.name === 'clear' ? 'clear' : (/alarm/i.test(sc.label) ? 'alarm' : 'warn');
+                b.className = 'scenario-btn ' + tone;
+                b.textContent = sc.label;
+                b.onclick = function () { send({ type: 'scenario', name: sc.name }); };
+                list.appendChild(b);
+            });
+        }
+
+        window.addEventListener('message', function (e) {
+            const m = e.data;
+            if (!m || typeof m !== 'object') return;
+            if (m.type === 'welcome') {
+                setConnected(true);
+                if (m.catalog) buildScenarios(m.catalog);
+                if (m.state) reflectState(m.state);
+                return;
+            }
+            if (m.type === 'state') {
+                setConnected(true);
+                reflectState(m.state);
+                return;
+            }
+        });
+
+        window.addEventListener('load', hello);
+        window.addEventListener('focus', hello);
+        if (!window.opener) setConnected(false);
+    </script>
+</body>
+</html>

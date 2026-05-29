@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6844 MultiSep — Attention + Action HMI (concept C)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; background-color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .wf-container {
+            width: 1280px; height: 800px; background: #fff; border: 2px solid #000;
+            display: grid; grid-template-rows: 56px 1fr;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2); position: relative; overflow: hidden;
+        }
+        button {
+            font-family: 'Courier New', Courier, monospace; font-weight: bold;
+            border: 2px solid #333; background: #eee; color: #111; cursor: pointer;
+        }
+        button:hover { background: #ddd; }
+
+        /* ----- Top bar ----- */
+        .topbar { display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 2px solid #333; background: #fafafa; }
+        .brand-link { display: flex; align-items: center; text-decoration: none; }
+        .brand-logo { height: 30px; width: auto; display: block; }
+        .topbar .id { font-size: 12px; color: #333; }
+        .mode-strip { display: flex; border: 2px solid #333; }
+        .mode-strip button { border: none; border-right: 1px solid #333; background: #eee; color: #333; min-width: 96px; height: 34px; font-size: 12px; }
+        .mode-strip button:last-child { border-right: none; }
+        .mode-strip button.active { background: #333; color: #fff; }
+        .topbar .spacer { flex: 1; }
+        .topbar .clock { font-size: 12px; color: #777; font-family: sans-serif; }
+        .topbar .clock.warn { color: #b26a00; font-weight: bold; }
+        .topbar .clock.alarm { color: #b71c1c; font-weight: bold; }
+        .test-btn { font-size: 11px; padding: 5px 10px; border: 1px solid #555; background: #333; color: #fff; font-family: sans-serif; font-weight: bold; cursor: pointer; }
+        .test-btn:hover { background: #222; }
+        .card.compact .mini-dot.alarm { background: #b71c1c; }
+
+        /* ----- Two columns ----- */
+        .columns { display: grid; grid-template-columns: 1fr 460px; min-height: 0; }
+        .col { overflow-y: auto; position: relative; }
+        .col-head {
+            font-size: 11px; color: #888; font-family: sans-serif; text-transform: uppercase;
+            letter-spacing: 0.07em; padding: 14px 20px 8px; position: sticky; top: 0; background: #fff; z-index: 2;
+        }
+
+        /* Attention feed (left) */
+        .attention { border-right: 2px solid #333; }
+        .feed { padding: 0 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+        .card {
+            border: 2px solid #333; background: #fff; padding: 14px 16px;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .card .card-top { display: flex; align-items: center; gap: 10px; }
+        .card .pill {
+            font-size: 10px; font-family: sans-serif; text-transform: uppercase; letter-spacing: 0.06em;
+            padding: 2px 8px; border: 1px solid #888; color: #555; background: #f2f2f2;
+        }
+        .card .card-title { font-size: 17px; }
+        .card .card-detail { font-size: 13px; font-family: sans-serif; color: #555; line-height: 1.45; }
+        .card .card-meta { font-size: 12px; font-family: sans-serif; color: #888; margin-top: 2px; }
+        .card.priority { border-color: #c89000; background: #fff9e8; border-width: 3px; }
+        .card.priority .pill { border-color: #c89000; color: #7a5b00; background: #fff4cc; }
+        .card.alarm { border-color: #b71c1c; background: #fdeceb; border-width: 3px; }
+        .card.alarm .pill { border-color: #b71c1c; color: #8e0000; background: #f9d6d2; }
+        .card.active-op { border-color: #2e7d32; background: #f0f9f1; }
+        .card.active-op .pill { border-color: #2e7d32; color: #1b5e20; background: #e7f5e8; }
+        .card.compact { border-width: 2px; border-color: #ccc; padding: 10px 14px; }
+        .card.compact .card-row { display: flex; justify-content: space-between; align-items: center; }
+        .card.compact .card-title { font-size: 14px; }
+        .card.compact .card-val { font-size: 14px; font-weight: bold; }
+        .card.compact .mini-dot { width: 8px; height: 8px; border-radius: 50%; background: #2e7d32; display: inline-block; margin-right: 6px; }
+        .card.compact .mini-dot.warn { background: #c89000; }
+
+        /* Action column (right) */
+        .actions { background: #f7f7f7; }
+        .next-actions { padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+        .do-btn {
+            min-height: 92px; padding: 16px 18px; font-size: 19px; background: #eee; border: 2px solid #333;
+            display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px;
+            text-align: left; line-height: 1.2; position: relative; overflow: hidden;
+        }
+        .do-btn small { font-size: 12px; font-weight: normal; color: #666; font-family: sans-serif; }
+        .do-btn.primary { background: #2e7d32; color: #fff; border-color: #1b5e20; }
+        .do-btn.primary small { color: #d8f0d8; }
+        .do-btn.danger { background: #c62828; color: #fff; border-color: #8e0000; }
+        .do-btn.danger small { color: #fcd6d6; }
+        .do-btn.holdable::after { content: ''; position: absolute; left: 0; bottom: 0; height: 6px; width: 0; background: #1b5e20; }
+        .do-btn.holding { background: #2e7d32; color: #fff; border-color: #1b5e20; }
+        .do-btn.holding small { color: #d8f0d8; }
+        .do-btn.holding::after { animation: hold 1.5s linear forwards; }
+        @keyframes hold { to { width: 100%; } }
+
+        .more-head {
+            font-size: 11px; color: #888; font-family: sans-serif; text-transform: uppercase;
+            letter-spacing: 0.07em; padding: 12px 20px 6px; border-top: 1px dashed #ccc;
+        }
+        .search-box { padding: 0 20px 10px; }
+        .search-box input {
+            width: 100%; height: 42px; padding: 8px 12px; border: 2px solid #333;
+            font-family: 'Courier New', monospace; font-size: 14px; font-weight: bold;
+        }
+        .more-list { list-style: none; padding: 0 20px 24px; margin: 0; }
+        .more-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 12px 14px; border: 2px solid #888; background: #fff; margin-bottom: 8px;
+            cursor: pointer; font-size: 14px;
+        }
+        .more-item:hover { background: #f0f0f0; }
+        .more-item .mi-meta { font-size: 12px; color: #777; font-family: sans-serif; font-weight: normal; }
+
+        .toast {
+            position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #333; color: #fff; padding: 10px 18px; font-size: 13px;
+            font-family: sans-serif; border-radius: 4px; opacity: 0; pointer-events: none;
+            transition: opacity 0.2s; z-index: 30;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="wf-container">
+        <header class="topbar">
+            <a href="equipment_ui_mockups.html" class="brand-link" title="Back to Equipment UI Mockups">
+                <img class="brand-logo" src="img/SpudnikLogo.svg" alt="Spudnik" width="206" height="50" />
+            </a>
+            <span class="id">6844 MultiSep</span>
+            <div class="mode-strip" role="group" aria-label="Machine mode">
+                <button type="button" data-mode="transport" onclick="setMode('transport')">Transport</button>
+                <button type="button" class="active" data-mode="field" onclick="setMode('field')">Field</button>
+                <button type="button" data-mode="setup" onclick="setMode('setup')">Setup</button>
+            </div>
+            <div class="spacer"></div>
+            <button type="button" class="test-btn" onclick="openTest()" title="Open the Test control page to inject PTO / fault conditions">Test &#9656;</button>
+            <span class="clock" id="clock">PTO 535 rpm &middot; Oil 198&deg;F</span>
+        </header>
+
+        <div class="columns">
+            <section class="col attention" aria-label="What needs attention">
+                <div class="col-head">Attention &mdash; most important first</div>
+                <div class="feed" id="feed"></div>
+            </section>
+
+            <section class="col actions" aria-label="What you can do now">
+                <div class="col-head">Do now &mdash; recommended</div>
+                <div class="next-actions" id="nextActions"></div>
+                <div class="more-head">More controls</div>
+                <div class="search-box"><input type="text" placeholder="Search controls&hellip;" oninput="filterMore(this.value)" /></div>
+                <ul class="more-list" id="moreList"></ul>
+            </section>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+        const HOLD_MS = 1500;
+        const machine = { mode: 'field', boomFolded: true, running: false, steer: 0,
+            pto: 535, oilTemp: 198, groundSpeed: 0, chainSpeed: 265, faults: [] };
+
+        function compDot(comp, base) {
+            const f = machine.faults.find(function (x) { return x.component === comp; });
+            return f ? (f.severity === 'alarm' ? 'alarm' : 'warn') : base;
+        }
+        function steerLabel() { return machine.steer === 0 ? 'Center' : (Math.abs(machine.steer) + '% ' + (machine.steer < 0 ? 'L' : 'R')); }
+        function toast(msg) {
+            const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+            clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        function bindHold(btn, done) {
+            let timer = null;
+            const start = (e) => { if (e.type === 'mousedown' && e.button !== 0) return; cancel(); btn.classList.add('holding'); timer = setTimeout(() => { timer = null; btn.classList.remove('holding'); done(); }, HOLD_MS); };
+            const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } btn.classList.remove('holding'); };
+            btn.addEventListener('mousedown', start); btn.addEventListener('mouseup', cancel); btn.addEventListener('mouseleave', cancel);
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); start(e); }, { passive: false }); btn.addEventListener('touchend', cancel);
+        }
+        function doBtn(spec, onClick) {
+            const b = document.createElement('button');
+            b.className = 'do-btn' + (spec.primary ? ' primary' : '') + (spec.danger ? ' danger' : '') + (spec.hold ? ' holdable' : '');
+            b.innerHTML = spec.label + (spec.sub ? '<small>' + spec.sub + '</small>' : '');
+            if (spec.hold) bindHold(b, onClick); else b.onclick = onClick;
+            return b;
+        }
+
+        /* ----- Attention feed: ordered list, most urgent at top ----- */
+        function renderFeed() {
+            const feed = document.getElementById('feed');
+            feed.innerHTML = '';
+            const cards = [];
+
+            /* 0. injected faults — most urgent, alarms before warnings */
+            machine.faults.filter(function (f) { return f.severity === 'alarm'; })
+                .concat(machine.faults.filter(function (f) { return f.severity === 'warn'; }))
+                .forEach(function (f) {
+                    cards.push({ cls: f.severity === 'alarm' ? 'alarm' : 'priority', pill: f.severity === 'alarm' ? 'Alarm' : 'Warning', title: f.title, detail: f.recovery || '', meta: '' });
+                });
+
+            /* 1. interlock / priority */
+            if (machine.mode === 'field' && machine.boomFolded) {
+                cards.push({ cls: 'priority', pill: 'Interlock', title: 'Boom folded', detail: 'Dig, chains, and fill elevator are locked out. Unfold the boom to operate.', meta: 'Resolve with: Unfold Boom \u2192' });
+            } else if (machine.mode === 'transport' && !machine.boomFolded) {
+                cards.push({ cls: 'priority', pill: 'Interlock', title: 'Boom not folded', detail: 'The boom must be folded before road travel.', meta: 'Resolve with: Fold Boom \u2192' });
+            }
+
+            /* 2. current operation */
+            if (machine.mode === 'field' && !machine.boomFolded) {
+                cards.push({ cls: 'active-op', pill: 'Operation', title: machine.running ? 'Digging — crop flowing' : 'Ready to dig', detail: machine.running ? 'Crop flow active. End the pass before turning at the headland.' : 'Boom open, interlocks clear. Start to engage crop flow.', meta: machine.running ? ('Ground speed ' + machine.groundSpeed.toFixed(1) + ' mph \u00b7 Chains ' + machine.chainSpeed + ' fpm') : 'Ground speed 0.0 mph' });
+            } else if (machine.mode === 'transport' && machine.boomFolded) {
+                cards.push({ cls: 'active-op', pill: 'Operation', title: 'Ready for travel', detail: 'Boom folded. Center steering for the road.', meta: 'Steering ' + steerLabel() });
+            } else if (machine.mode === 'setup') {
+                cards.push({ cls: 'active-op', pill: 'Mode', title: 'Setup', detail: 'Machine controls disabled. Recall or save presets.', meta: '' });
+            }
+
+            /* 3. steady subsystems (compact) */
+            const steady = machine.mode === 'transport'
+                ? [['Steering', steerLabel(), 'ok'], ['Axle height', '35 %', 'ok'], ['Engine', Math.round(machine.pto) + ' rpm', compDot('hydraulics', 'ok')]]
+                : [['Digger nose', '850 / 900 psi', compDot('digger', 'warn')], ['Chains', machine.running ? machine.chainSpeed + ' fpm' : '0 fpm', compDot('chains', 'ok')], ['Clean table', 'Gap 12 mm', compDot('table', 'ok')], ['Oil temp', Math.round(machine.oilTemp) + ' \u00b0F', compDot('hydraulics', 'ok')]];
+            steady.forEach(([k, v, dot]) => cards.push({ cls: 'compact', k, v, dot }));
+
+            cards.forEach(c => {
+                const el = document.createElement('div');
+                el.className = 'card ' + c.cls;
+                if (c.cls === 'compact') {
+                    el.innerHTML = '<div class="card-row"><span class="card-title"><span class="mini-dot ' + c.dot + '"></span>' + c.k + '</span><span class="card-val">' + c.v + '</span></div>';
+                } else {
+                    el.innerHTML = '<div class="card-top"><span class="pill">' + c.pill + '</span><span class="card-title">' + c.title + '</span></div>' +
+                        '<div class="card-detail">' + c.detail + '</div>' +
+                        (c.meta ? '<div class="card-meta">' + c.meta + '</div>' : '');
+                }
+                feed.appendChild(el);
+            });
+        }
+
+        /* ----- Do now: the recommended next actions (1-3 big buttons) ----- */
+        function renderNextActions() {
+            const wrap = document.getElementById('nextActions');
+            wrap.innerHTML = '';
+            if (machine.mode === 'setup') {
+                wrap.appendChild(doBtn({ label: 'Digger preset', sub: 'save / recall defaults' }, () => toast('Digger preset (mock)')));
+                wrap.appendChild(doBtn({ label: 'Clean preset', sub: 'table gap / height / angle' }, () => toast('Clean preset (mock)')));
+                return;
+            }
+            if (machine.mode === 'transport') {
+                if (!machine.boomFolded) {
+                    wrap.appendChild(doBtn({ label: 'Fold Boom', sub: 'hold 1.5 s \u00b7 required for road', hold: true, primary: true }, () => { machine.boomFolded = true; toast('Boom folded'); render(); }));
+                    return;
+                }
+                wrap.appendChild(doBtn({ label: 'Auto Center Steering', sub: steerLabel(), primary: machine.steer !== 0 }, () => { machine.steer = 0; toast('Steering centered'); render(); }));
+                wrap.appendChild(doBtn({ label: 'Steer Left', sub: steerLabel() }, () => { machine.steer = Math.max(-100, machine.steer - 8); render(); }));
+                wrap.appendChild(doBtn({ label: 'Steer Right', sub: steerLabel() }, () => { machine.steer = Math.min(100, machine.steer + 8); render(); }));
+                return;
+            }
+            /* field */
+            if (machine.boomFolded) {
+                wrap.appendChild(doBtn({ label: 'Unfold Boom', sub: 'hold 1.5 s \u00b7 clears interlock', hold: true, primary: true }, () => { machine.boomFolded = false; toast('Boom unfolded'); render(); }));
+                return;
+            }
+            if (!machine.running) {
+                wrap.appendChild(doBtn({ label: 'Start', sub: 'engage crop flow', primary: true }, () => { machine.running = true; toast('Crop flow started'); render(); }));
+                wrap.appendChild(doBtn({ label: 'Stop All', sub: 'hydraulic + PTO', danger: true }, () => { machine.running = false; toast('Stop All (mock)'); render(); }));
+                return;
+            }
+            wrap.appendChild(doBtn({ label: 'End', sub: 'pause flow for headland turn', primary: true }, () => { machine.running = false; toast('Flow paused'); render(); }));
+            wrap.appendChild(doBtn({ label: 'Stop All', sub: 'hydraulic + PTO', danger: true }, () => { machine.running = false; toast('Stop All (mock)'); render(); }));
+        }
+
+        /* ----- More controls (searchable) ----- */
+        const MORE = [
+            { label: 'Set master chain speed', meta: '265 fpm', modes: ['field'] },
+            { label: 'Set digger nose pressure', meta: '900 psi', modes: ['field'] },
+            { label: 'Shaker split (primary / secondary)', meta: '60 / 40 %', modes: ['field'] },
+            { label: 'Cleaning table gap / height / angle', meta: 'table', modes: ['field'] },
+            { label: 'Engage wheel drive', meta: 'axle', modes: ['field'] },
+            { label: 'Apply digger preset', meta: 'preset', modes: ['field', 'setup'] },
+            { label: 'Apply clean preset', meta: 'preset', modes: ['field', 'setup'] },
+            { label: 'Axle height', meta: '35 %', modes: ['transport'] },
+            { label: 'Diagnostics: digger nose I/O', meta: 'diagnose', modes: ['field'] }
+        ];
+        let moreFilter = '';
+        function renderMore() {
+            const list = document.getElementById('moreList');
+            list.innerHTML = '';
+            MORE.filter(a => a.modes.indexOf(machine.mode) !== -1 && a.label.toLowerCase().indexOf(moreFilter.toLowerCase()) !== -1)
+                .forEach(a => {
+                    const li = document.createElement('li');
+                    li.className = 'more-item';
+                    li.innerHTML = '<span>' + a.label + '</span><span class="mi-meta">' + a.meta + '</span>';
+                    li.onclick = () => toast(a.label + ' (mock)');
+                    list.appendChild(li);
+                });
+            if (!list.children.length) {
+                list.innerHTML = '<li style="color:#999;font-family:sans-serif;font-size:12px;padding:8px 0;">No controls match.</li>';
+            }
+        }
+        function filterMore(v) { moreFilter = v; renderMore(); }
+
+        function setMode(mode) {
+            machine.mode = mode;
+            document.querySelectorAll('.mode-strip button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+            render();
+        }
+
+        function renderClock() {
+            const clk = document.getElementById('clock');
+            clk.innerHTML = 'PTO ' + Math.round(machine.pto) + ' rpm &middot; Oil ' + Math.round(machine.oilTemp) + '&deg;F';
+            const hasAlarm = machine.faults.some(function (f) { return f.severity === 'alarm'; });
+            clk.classList.toggle('alarm', hasAlarm);
+            clk.classList.toggle('warn', !hasAlarm && machine.faults.length > 0);
+        }
+
+        function render() { renderFeed(); renderNextActions(); renderMore(); renderClock(); broadcastState(); }
+
+        // ----- External condition driving (shared Test control page) -----
+        const SCENARIO_CATALOG = [
+            { name: 'clear',        label: 'All clear / reset' },
+            { name: 'pto-stop',     label: 'PTO stopped' },
+            { name: 'pto-low',      label: 'PTO speed low (warn)' },
+            { name: 'oil-overtemp', label: 'Hydraulic oil over-temp (alarm)' },
+            { name: 'chain-stall',  label: 'Primary chain stalled (alarm)' },
+            { name: 'boom-fault',   label: 'Boom position sensor fault (alarm)' },
+            { name: 'digger-press', label: 'Digger nose low pressure (warn)' }
+        ];
+        const SCENARIOS = {
+            'clear': () => ({ pto: 535, oilTemp: 198, groundSpeed: machine.running ? 2.4 : 0, faults: [] }),
+            'pto-stop': () => ({ pto: 0, groundSpeed: 0, runEnabled: false, faults: [{ id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO stopped', recovery: 'Re-engage PTO to resume crop flow' }] }),
+            'pto-low': () => ({ pto: 320, faults: [{ id: 'pto', severity: 'warn', component: 'hydraulics', title: 'PTO speed low (320 rpm)', recovery: 'Raise engine RPM toward 540 rpm target' }] }),
+            'oil-overtemp': () => ({ oilTemp: 232, faults: [{ id: 'oil', severity: 'alarm', component: 'hydraulics', title: 'Hydraulic oil over-temp (232 \u00b0F)', recovery: 'Reduce load; idle to cool below 210 \u00b0F' }] }),
+            'chain-stall': () => ({ faults: [{ id: 'chain', severity: 'alarm', component: 'chains', title: 'Primary chain stalled', recovery: 'Clear obstruction, reverse chain if safe, then resume' }] }),
+            'boom-fault': () => ({ faults: [{ id: 'boom', severity: 'alarm', component: 'boom', title: 'Boom position sensor fault', recovery: 'Boom motion disabled; check sensor wiring' }] }),
+            'digger-press': () => ({ faults: [{ id: 'digger', severity: 'warn', component: 'digger', title: 'Digger nose pressure low', recovery: 'Check relief setting and supply pressure' }] })
+        };
+        function applyScenario(name) { const fn = SCENARIOS[name]; if (fn) applyState(fn()); }
+        function applyState(patch) {
+            if (!patch || typeof patch !== 'object') return;
+            if ('topMode' in patch) { machine.mode = patch.topMode; document.querySelectorAll('.mode-strip button').forEach(b => b.classList.toggle('active', b.dataset.mode === machine.mode)); }
+            if ('boomFolded' in patch) machine.boomFolded = patch.boomFolded;
+            if ('runEnabled' in patch) { machine.running = patch.runEnabled; if (!('groundSpeed' in patch)) machine.groundSpeed = patch.runEnabled ? 2.4 : 0; }
+            if ('pto' in patch) machine.pto = patch.pto;
+            if ('groundSpeed' in patch) machine.groundSpeed = patch.groundSpeed;
+            if ('oilTemp' in patch) machine.oilTemp = patch.oilTemp;
+            if ('chainSpeed' in patch) machine.chainSpeed = patch.chainSpeed;
+            if ('steer' in patch) machine.steer = patch.steer;
+            if ('faults' in patch && Array.isArray(patch.faults)) machine.faults = patch.faults.slice();
+            render();
+        }
+        function snapshot() {
+            return { topMode: machine.mode, boomFolded: machine.boomFolded, runEnabled: machine.running,
+                pto: machine.pto, groundSpeed: machine.groundSpeed, oilTemp: machine.oilTemp, chainSpeed: machine.chainSpeed,
+                steer: machine.steer, axle: 35, faults: machine.faults };
+        }
+        let testWin = null;
+        function broadcastState() { if (testWin && !testWin.closed) { try { testWin.postMessage({ type: 'state', state: snapshot() }, '*'); } catch (e) {} } }
+        function openTest() { testWin = window.open('living_machine_instructor.html', 'instructor', 'width=540,height=860'); }
+        window.addEventListener('message', function (e) {
+            const m = e.data;
+            if (!m || typeof m !== 'object') return;
+            if (m.type === 'hello') { testWin = e.source; try { e.source.postMessage({ type: 'welcome', catalog: SCENARIO_CATALOG, state: snapshot() }, '*'); } catch (err) {} return; }
+            if (m.type === 'set') { applyState(m.patch); return; }
+            if (m.type === 'scenario') { applyScenario(m.name); return; }
+            if (m.type === 'clear-faults') { applyState({ faults: [] }); return; }
+        });
+
+        render();
+
+        function scaleFit() {
+            const c = document.querySelector('.wf-container');
+            const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 800, 1);
+            c.style.transform = 'scale(' + scale + ')'; c.style.position = 'absolute';
+            c.style.left = ((window.innerWidth - 1280 * scale) / 2) + 'px';
+            c.style.top = ((window.innerHeight - 800 * scale) / 2) + 'px';
+            c.style.transformOrigin = 'top left';
+        }
+        window.addEventListener('resize', scaleFit);
+        setTimeout(scaleFit, 50);
+    </script>
+</body>
+</html>
