@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>6844 MultiSep — Living Machine HMI (mockup)</title>
+    <title>6844 MultiSep — Living Machine HMI (task/state mockup)</title>
     <style>
         * {
             box-sizing: border-box;
@@ -30,6 +30,9 @@
             box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
             position: relative;
             overflow: hidden;
+        }
+        .wf-container.banner-visible {
+            grid-template-rows: 80px 36px 1fr 96px;
         }
 
         .box-label {
@@ -127,18 +130,33 @@
             font-weight: bold;
         }
         .hud-kpi-value.alarm { color: #b71c1c; }
+        .hud-kpi-value.warn { color: #b26a00; }
 
-        .hud-run {
-            flex-shrink: 0;
-            min-width: 56px;
-            height: 40px;
-            padding: 4px 10px;
+        .state-banner {
+            display: none;
+            min-height: 0;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 14px;
+            background: #fff8e6;
+            border-bottom: 1px solid #ead59b;
             font-size: 12px;
-            background: #333;
-            color: #fff;
-            border-color: #111;
+            font-family: sans-serif;
+            color: #5d4a00;
+            flex-shrink: 0;
         }
-        .hud-run:hover { background: #444; }
+        .state-banner.visible { display: flex; }
+        .state-banner strong {
+            color: #b26a00;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 0.05em;
+        }
+        .state-banner-recovery {
+            margin-left: auto;
+            font-size: 11px;
+            color: #444;
+        }
 
         .phase-strip {
             display: flex;
@@ -163,9 +181,72 @@
             color: #fff;
             border-color: #333;
         }
-        .phase-sep {
-            color: #888;
-            user-select: none;
+
+        /* Top-level mode — segmented control (Transport / Field / Setup) */
+        .mode-strip {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            flex: 1;
+            min-width: 0;
+            border: 2px solid #333;
+            background: #eee;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .mode-strip .phase-step {
+            flex: 1;
+            max-width: 140px;
+            min-height: 32px;
+            padding: 4px 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: nowrap;
+            border: none;
+            border-right: 1px solid #333;
+            border-radius: 0;
+            background: #eee;
+            color: #333;
+            margin: 0;
+        }
+        .mode-strip .phase-step:last-child { border-right: none; }
+        .mode-strip .phase-step.active {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+
+        /* Field sub-state strip — segmented control */
+        .state-strip {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            flex-shrink: 0;
+            border: 2px solid #333;
+            background: #eee;
+        }
+        .state-strip .phase-step {
+            min-width: 92px;
+            min-height: 48px;
+            padding: 6px 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: none;
+            border-right: 1px solid #333;
+            border-radius: 0;
+            background: #eee;
+            color: #333;
+            margin: 0;
+        }
+        .state-strip .phase-step:last-child { border-right: none; }
+        .state-strip .phase-step.active {
+            background: #333;
+            color: #fff;
+            border-color: #333;
         }
 
         .layer-pills {
@@ -400,10 +481,167 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 14px;
+            padding: 12px 14px 12px 14px;
+            padding-top: 18px;
             background: #f4f4f4;
             position: relative;
+            flex-wrap: nowrap;
         }
+
+        .action-substates {
+            display: flex;
+            align-items: center;
+            padding-right: 10px;
+            margin-right: 4px;
+            border-right: 2px solid #bbb;
+            flex-shrink: 0;
+        }
+        .action-substates:empty { display: none; border: none; padding: 0; margin: 0; }
+
+        .action-primary {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .action-pinned {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            padding-left: 10px;
+            border-left: 2px dashed #999;
+        }
+        .action-pinned:empty { display: none; border: none; padding: 0; }
+
+        .action-btn.active-toggle {
+            background: #333;
+            color: #fff;
+            border-color: #111;
+        }
+        .action-btn.active-toggle small { color: #ddd; }
+
+        .action-btn.holdable {
+            position: relative;
+            overflow: hidden;
+        }
+        .action-btn.holdable::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            width: 0;
+            background: #2e7d32;
+        }
+        .action-btn.holdable.holding::after {
+            animation: holdProgress 1.5s linear forwards;
+        }
+        .action-btn.holdable.holding {
+            background: #2e7d32;
+            color: #fff;
+            border-color: #1b5e20;
+        }
+        .action-btn.holdable.holding small { color: #d8f0d8; }
+        @keyframes holdProgress { to { width: 100%; } }
+
+        .map-steer-gauge-wrap {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #333;
+            padding: 10px 12px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        }
+        .map-steer-gauge-wrap .map-status-label {
+            display: block;
+            font-size: 9px;
+            color: #777;
+            text-transform: uppercase;
+            font-family: sans-serif;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .map-steer-gauge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .map-steer-gauge .steer-gauge-end {
+            font-size: 10px;
+            font-weight: bold;
+            color: #555;
+            font-family: sans-serif;
+            width: 12px;
+            text-align: center;
+        }
+        .steer-gauge-track {
+            flex: 1;
+            position: relative;
+            height: 14px;
+            background: #e8e8e8;
+            border: 1px solid #666;
+            min-width: 160px;
+        }
+        .steer-gauge-track::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: -2px;
+            bottom: -2px;
+            width: 2px;
+            background: #333;
+            transform: translateX(-50%);
+        }
+        .steer-gauge-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border: 2px solid #fff;
+            border-radius: 2px;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 1px #333;
+            transition: left 0.12s ease;
+        }
+
+        .map-action-status {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 240px;
+            pointer-events: none;
+        }
+        .map-status-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #333;
+            padding: 8px 12px;
+            font-size: 12px;
+            line-height: 1.35;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        }
+        .map-status-card .map-status-label {
+            display: block;
+            font-size: 9px;
+            color: #777;
+            text-transform: uppercase;
+            font-family: sans-serif;
+            letter-spacing: 0.05em;
+            margin-bottom: 2px;
+        }
+        .map-status-card .map-status-value {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .map-status-card.warn { border-color: #c89000; background: rgba(255, 244, 204, 0.96); }
+        .map-status-card.ok { border-color: #2e7d32; background: rgba(214, 245, 214, 0.96); }
 
         .action-bar-label {
             position: absolute;
@@ -719,48 +957,41 @@
                     </a>
                     <span>6844 MultiSep</span>
                     <span>SN: 6844-55-28 | SW: v2.5.1</span>
-                    <span style="font-family:sans-serif;font-size:11px;color:#777;">&middot; GNSS fix</span>
+                    <span style="font-family:sans-serif;font-size:11px;color:#777;" title="Primary job: dig, clean, move crop through fill path">Crop-flow map</span>
                 </div>
-                <div class="hud-kpis" role="group" aria-label="Top KPIs (tap to inspect)">
+                <div class="hud-kpis" role="group" aria-label="Always-visible KPIs (tap to inspect)">
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('hydraulics')">
+                        <span class="hud-kpi-label">PTO speed</span>
+                        <span class="hud-kpi-value" id="kpiPto">535 rpm</span>
+                    </button>
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('hydraulics')">
+                        <span class="hud-kpi-label">Ground speed</span>
+                        <span class="hud-kpi-value" id="kpiGround">2.4 mph</span>
+                    </button>
                     <button type="button" class="hud-kpi" onclick="openInspectorFor('chains')">
-                        <span class="hud-kpi-label">Chain</span>
-                        <span class="hud-kpi-value">265 fpm</span>
-                    </button>
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('cab')">
-                        <span class="hud-kpi-label">PTO</span>
-                        <span class="hud-kpi-value">535 rpm</span>
-                    </button>
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('boom')">
-                        <span class="hud-kpi-label">Boom</span>
-                        <span class="hud-kpi-value">0 fpm</span>
-                    </button>
-                    <button type="button" class="hud-kpi" onclick="openInspectorFor('digger')">
-                        <span class="hud-kpi-label">Oil</span>
-                        <span class="hud-kpi-value">198&deg;F</span>
+                        <span class="hud-kpi-label">Chain speed</span>
+                        <span class="hud-kpi-value" id="kpiChain">265 fpm</span>
                     </button>
                     <button type="button" class="hud-kpi" onclick="openInspectorFor('axle')">
-                        <span class="hud-kpi-label">Whl Drv</span>
-                        <span class="hud-kpi-value">0 psi</span>
+                        <span class="hud-kpi-label">Steering</span>
+                        <span class="hud-kpi-value" id="kpiSteer">Center</span>
                     </button>
-                    <button type="button" class="hud-kpi" onclick="setLayer('diagnose')" title="Active alarms">
+                    <button type="button" class="hud-kpi" onclick="openInspectorFor('hydraulics')">
+                        <span class="hud-kpi-label">Oil temp</span>
+                        <span class="hud-kpi-value" id="kpiOil">198&deg;F</span>
+                    </button>
+                    <button type="button" class="hud-kpi" onclick="setLayer('diagnose')" title="Active alarms and interlocks">
                         <span class="hud-kpi-label">Alarms</span>
-                        <span class="hud-kpi-value alarm">1</span>
+                        <span class="hud-kpi-value" id="kpiAlarms">0</span>
                     </button>
                 </div>
-                <button type="button" class="hud-run" aria-pressed="false" title="Run / stop (mock)">RUN</button>
             </div>
             <div class="hud-row">
-                <div class="box-label">Workflow &amp; layer</div>
-                <div class="phase-strip" role="group" aria-label="Harvest workflow phases">
-                    <button type="button" class="phase-step" data-phase="transport" onclick="setPhase('transport', this)">Transport</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="entry" onclick="setPhase('entry', this)">Field entry</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step active" data-phase="harvest" onclick="setPhase('harvest', this)">Harvest: Row 12 / 48</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="headland" onclick="setPhase('headland', this)">Headland</button>
-                    <span class="phase-sep">&rsaquo;</span>
-                    <button type="button" class="phase-step" data-phase="unload" onclick="setPhase('unload', this)">Unload / exit</button>
+                <div class="box-label">Mode &amp; layer</div>
+                <div class="mode-strip" role="group" aria-label="Top-level mode (mutually exclusive)">
+                    <button type="button" class="phase-step" data-mode="transport" onclick="setTopMode('transport', this)">Transport</button>
+                    <button type="button" class="phase-step active" data-mode="field" onclick="setTopMode('field', this)">Field</button>
+                    <button type="button" class="phase-step" data-mode="setup" onclick="setTopMode('setup', this)">Setup</button>
                 </div>
                 <div class="layer-pills" role="tablist" aria-label="Active layer">
                     <button type="button" class="layer-pill active" role="tab" aria-selected="true"  data-layer="inspect"  onclick="setLayer('inspect')">Inspect</button>
@@ -771,33 +1002,37 @@
             </div>
         </header>
 
-        <section class="canvas-area" aria-label="Living machine canvas — 6844 ISO view">
-            <div class="box-label">Canvas — ISO machine + spatial hotspots</div>
+        <div id="stateBanner" class="state-banner" role="status" aria-live="polite">
+            <strong>Warning</strong>
+            <span id="stateBannerText">Boom folded. Unfold before digging.</span>
+            <span class="state-banner-recovery" id="stateBannerRecovery">Recovery: Hold Unfold until position sensor confirms open</span>
+        </div>
+
+        <section class="canvas-area" aria-label="Living machine canvas — 6844 crop-flow map">
+            <div class="box-label">Crop-flow map — ISO machine + subsystem drawers (next-best-action)</div>
 
             <div id="canvasStage" class="canvas-stage layer-inspect">
                 <div class="machine-schematic">
                     <div class="machine-photo-wrap">
                         <img src="img/6844_R_ISO_Front.png" alt="Spudnik 6844 MultiSep harvester, front isometric" />
                     </div>
+                    <div id="mapActionStatus" class="map-action-status" aria-label="Action status on crop-flow map"></div>
                     <div class="hotspot-layer">
                         <!-- Percent positions aligned with M3_harvester_mockup.html home hotspots -->
-                        <button type="button" class="hotspot" style="--hx: 16%; --hy: 60%;" data-component="axle" data-health="error" onclick="openInspectorFor('axle')">
+                        <button type="button" class="hotspot" style="--hx: 36%; --hy: 57%;" data-component="axle" data-health="error" onclick="openInspectorFor('axle')">
                             Axle<span class="hotspot-state">Steer 0&deg; &middot; Drv off</span>
                         </button>
-                        <button type="button" class="hotspot" style="--hx: 46%; --hy: 26%;" data-component="table" data-health="ok" onclick="openInspectorFor('table')">
-                            Table<span class="hotspot-state">Pinch ON</span>
+                        <button type="button" class="hotspot" style="--hx: 46%; --hy: 10%;" data-component="table" data-health="ok" onclick="openInspectorFor('table')">
+                            Cleaning table<span class="hotspot-state">Gap 12 mm &middot; Pinch ON</span>
                         </button>
                         <button type="button" class="hotspot" style="--hx: 66%; --hy: 54%;" data-component="chains" data-health="ok" onclick="openInspectorFor('chains')">
                             Chains<span class="hotspot-state">265 fpm</span>
                         </button>
-                        <button type="button" class="hotspot" style="--hx: 48%; --hy: 74%;" data-component="digger" data-health="warn" onclick="openInspectorFor('digger')">
+                        <button type="button" class="hotspot" style="--hx: 50%; --hy: 66%;" data-component="digger" data-health="warn" onclick="openInspectorFor('digger')">
                             Digger<span class="hotspot-state">Nose 850 / 900 psi</span>
                         </button>
-                        <button type="button" class="hotspot" style="--hx: 84%; --hy: 22%;" data-component="boom" data-health="warn" onclick="openInspectorFor('boom')">
-                            Boom<span class="hotspot-state">Folded</span>
-                        </button>
-                        <button type="button" class="hotspot" style="--hx: 42%; --hy: 12%;" data-component="cab" data-health="ok" onclick="openInspectorFor('cab')">
-                            Cab<span class="hotspot-state">PTO 535 rpm</span>
+                        <button type="button" class="hotspot" style="--hx: 66%; --hy: 28%;" data-component="boom" data-health="warn" onclick="openInspectorFor('boom')">
+                            Boom / fill<span class="hotspot-state">Folded &middot; fill off</span>
                         </button>
                     </div>
                 </div>
@@ -816,17 +1051,14 @@
 
         </section>
 
-        <footer class="action-bar" aria-label="Contextual harvest actions">
-            <div class="action-bar-label">Action bar &mdash; harvest phase</div>
-            <div id="actionButtons" style="display:flex;gap:10px;align-items:center;"></div>
+        <footer class="action-bar" aria-label="Contextual task actions">
+            <div class="action-bar-label" id="actionBarLabel">Action bar &mdash; Field</div>
+            <div id="actionButtons" class="action-primary"></div>
+            <div id="pinnedActionsWrap" class="action-pinned"></div>
             <div class="action-bar-right">
-                <button type="button" class="action-btn" aria-label="Open more actions" onclick="openCmd()">
+                <button type="button" class="action-btn" id="moreActionsBtn" aria-label="Open more actions" onclick="openCmd()">
                     More Actions<small>all controls</small>
                 </button>
-                <div class="pinned-slot" title="Pinned action">
-                    <span class="pinned-slot-label">Pinned</span>
-                    <button type="button" class="action-btn action-btn-danger">Stop All<small>hydraulic + PTO</small></button>
-                </div>
             </div>
         </footer>
 
@@ -836,7 +1068,7 @@
                     <div class="cmd-modal-header">
                         <div class="cmd-modal-title">
                             Actions
-                            <small id="cmdContextHint">Harvest &middot; tap a chip to filter</small>
+                            <small id="cmdContextHint">Field &middot; tap a chip to filter</small>
                         </div>
                         <button type="button" class="cmd-close-btn" onclick="closeCmd()">Close</button>
                     </div>
@@ -892,35 +1124,35 @@
         let currentInspectorComponent = null;
 
         const COMPONENT_DATA = {
-            cab: {
-                title: 'Cab / PTO',
-                rows: [['Engine / PTO', 'Engaged'], ['PTO speed', '535 rpm'], ['Operator seat', 'Occupied'], ['Machine hours', '1843']],
-                help: '6844 cab: PTO drives the harvester. Verify personnel clear before engaging chains or digger hydraulics.'
+            hydraulics: {
+                title: 'Hydraulics',
+                rows: [['PTO speed', '535 rpm'], ['Oil temperature', '198 °F'], ['Hydraulic enable', 'On'], ['System pressure', 'OK']],
+                help: 'Oil temperature high triggers warning across Dig, Turn, and Transport. Reduce load and allow cooling.'
             },
             boom: {
-                title: 'Boom',
-                rows: [['Fold state', 'Folded'], ['Boom drive', 'Off'], ['Boom speed', '0 fpm'], ['Tip height', 'Auto']],
-                help: 'Boom must be unfolded before boom drive or certain field modes. Fold for road transport.'
+                title: 'Boom / fill elevator',
+                rows: [['Fold state', 'Folded'], ['Boom drive', 'Disabled'], ['Fill elevator', 'Off'], ['Interlock', 'Unfold before dig']],
+                help: 'Why is this control unavailable? Boom folded disables boom drive and fill elevator until unfolded (hold-to-run).'
             },
             table: {
-                title: 'Table',
-                rows: [['Pinch mode', 'On'], ['Gap', '12 mm'], ['Height', '180 mm'], ['Angle', '8°']],
-                help: 'Table controls cleaning and crop flow onto the chains. Pinch mode helps reject stones.'
+                title: 'Cleaning table',
+                rows: [['Pinch mode', 'On'], ['Gap', '12 mm'], ['Height', '180 mm'], ['Angle', '8°'], ['Rollers', 'Auto']],
+                help: 'Frequent in-field crop quality control. Clean preset can store gap, height, angle, and rollers (mock).'
             },
             chains: {
                 title: 'Chains',
-                rows: [['Master speed', '265 fpm'], ['Speed mode', 'Fixed speed'], ['Primary shaker', '60 %'], ['Secondary shaker', '40 %']],
-                help: 'Chain speed is the backbone of throughput. Ground-speed mode ties chain speed to travel speed (mock).'
+                rows: [['Master speed (act / cmd)', '265 / 265 fpm'], ['Speed mode', 'Fixed speed'], ['Primary shaker', '60 %'], ['Secondary shaker', '40 %']],
+                help: 'Primary crop-flow health indicator. Chain stalled alarm appears when speed drops below threshold while commanded.'
             },
             digger: {
                 title: 'Digger',
                 rows: [['Nose pressure (act / tgt)', '850 / 900 psi'], ['Coulters', 'Down'], ['Depth wheels', 'Auto'], ['Hump', 'Auto']],
-                help: 'Digger nose pressure follows terrain. Auto holds the target setpoint within gauge limits.'
+                help: 'Core run controls with digger preset for nose, hump, coulter, and depth defaults. Transport/setup interlock may apply.'
             },
             axle: {
-                title: 'Axle / wheel drive',
+                title: 'Axle / steering',
                 rows: [['Steer position', 'Center'], ['Wheel drive', '0 psi'], ['Height L / R', '20 / 22 in'], ['Roll', '0°']],
-                help: 'Rear axle height and steer affect digger depth and tracking. Wheel drive assists in soft conditions.'
+                help: 'Is it safe to turn? Steering and axle height matter for row control, headland, and transport constraints.'
             }
         };
 
@@ -968,45 +1200,358 @@
             bodyEl.innerHTML = html;
         }
 
-        const PHASE_ACTIONS = {
-            transport: [
-                { label: 'Verify boom folded', sub: 'road legal' },
-                { label: 'PTO disengage', sub: 'transport lock', primary: true }
-            ],
-            entry: [
-                { label: 'Unfold boom', sub: 'required for harvest' },
-                { label: 'Lower digger', sub: 'field depth', primary: true }
-            ],
-            harvest: [
-                { label: 'Headland turn', sub: 'pause dig + chains' },
-                { label: 'Pause harvest', sub: 'hold position' },
-                { label: 'Mark skip area', sub: 'GPS flag (mock)' }
-            ],
-            headland: [
-                { label: 'Resume harvest', sub: 'continue row', primary: true },
-                { label: 'Trim chain speed', sub: 'opens chains inspector' }
-            ],
-            unload: [
-                { label: 'Raise digger', sub: 'clear soil' },
-                { label: 'Stop &amp; save load', sub: 'ticket / stats' },
-                { label: 'Exit field', sub: 'back to transport' }
-            ]
+        const SETUP_ACTIONS = [
+            { id: 'preset-digger', label: 'Digger preset', sub: 'save / recall defaults' },
+            { id: 'preset-clean', label: 'Clean preset', sub: 'table gap / height / angle' },
+            { id: 'seq-row', label: 'Start/end row sequence', sub: 'protected edit' },
+            { id: 'joystick', label: 'Joystick mapping', sub: 'protected edit' }
+        ];
+
+        const FIELD_PINNED = [
+            { id: 'preset-digger-pin', label: 'Dig preset', sub: 'quick apply' },
+            { id: 'preset-clean-pin', label: 'Clean preset', sub: 'quick apply' },
+            { id: 'stop-all', label: 'Stop All', sub: 'hydraulic + PTO', danger: true }
+        ];
+
+        const HOLD_MS = 1500;
+        const AXLE_STEP = 5;
+        const STEER_STEP = 8;
+
+        const machine = {
+            topMode: 'field',
+            boomFolded: true,
+            runEnabled: false,
+            transport: {
+                axleHeightPercent: 35,
+                steerPosition: 0
+            }
         };
 
-        function setPhase(phase, btn) {
-            currentPhase = phase;
-            document.querySelectorAll('.phase-step').forEach(el => el.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            const buttons = PHASE_ACTIONS[phase] || [];
-            const container = document.getElementById('actionButtons');
-            container.innerHTML = '';
-            buttons.forEach(spec => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'action-btn' + (spec.primary ? ' action-btn-primary' : '');
-                b.innerHTML = spec.label + (spec.sub ? '<small>' + spec.sub + '</small>' : '');
-                container.appendChild(b);
+        function getAxleHeightLabel() {
+            return machine.transport.axleHeightPercent + '%';
+        }
+
+        function getSteerLabel() {
+            const p = machine.transport.steerPosition;
+            if (p === 0) return 'Center';
+            if (p < 0) return Math.abs(p) + '% L';
+            return p + '% R';
+        }
+
+        function isBoomFolded() {
+            return machine.boomFolded;
+        }
+
+        function setBoomFolded(folded) {
+            machine.boomFolded = folded;
+            showCmdToast(folded ? 'Boom folded' : 'Boom unfolded');
+            renderActionBar();
+        }
+
+        function adjustAxle(delta) {
+            machine.transport.axleHeightPercent = Math.min(100, Math.max(0, machine.transport.axleHeightPercent + delta));
+            updateMapAndHotspots();
+            refreshTransportActionLabels();
+        }
+
+        function adjustSteer(delta) {
+            machine.transport.steerPosition = Math.min(100, Math.max(-100, machine.transport.steerPosition + delta));
+            updateMapAndHotspots();
+            refreshTransportActionLabels();
+        }
+
+        function centerSteer() {
+            machine.transport.steerPosition = 0;
+            updateMapAndHotspots();
+            refreshTransportActionLabels();
+        }
+
+        function refreshTransportActionLabels() {
+            const primary = document.getElementById('actionButtons');
+            if (!primary || machine.topMode !== 'transport') return;
+            primary.querySelectorAll('[data-action-id]').forEach(function (btn) {
+                const id = btn.dataset.actionId;
+                const sub = btn.querySelector('small');
+                if (!sub) return;
+                if (id === 'axle-up' || id === 'axle-down') sub.textContent = getAxleHeightLabel();
+                if (id === 'steer-left' || id === 'steer-right' || id === 'steer-center') sub.textContent = getSteerLabel();
             });
+        }
+
+        function bindHoldAction(btn, onHoldComplete) {
+            btn.classList.add('holdable');
+            let timer = null;
+
+            function cancelHold() {
+                if (timer) {
+                    clearTimeout(timer);
+                    timer = null;
+                }
+                btn.classList.remove('holding');
+            }
+
+            function startHold(e) {
+                if (e.type === 'mousedown' && e.button !== 0) return;
+                cancelHold();
+                btn.classList.add('holding');
+                timer = setTimeout(function () {
+                    timer = null;
+                    btn.classList.remove('holding');
+                    onHoldComplete();
+                }, HOLD_MS);
+            }
+
+            btn.addEventListener('mousedown', startHold);
+            btn.addEventListener('mouseup', cancelHold);
+            btn.addEventListener('mouseleave', cancelHold);
+            btn.addEventListener('touchstart', function (e) {
+                e.preventDefault();
+                startHold(e);
+            }, { passive: false });
+            btn.addEventListener('touchend', cancelHold);
+            btn.addEventListener('touchcancel', cancelHold);
+        }
+
+        function getBoomStatusText() {
+            if (machine.topMode === 'transport') {
+                return machine.boomFolded ? 'Folded (transport OK)' : 'Unfolded — fold for road';
+            }
+            return machine.boomFolded ? 'Folded — unfold to run' : 'Unfolded';
+        }
+
+        function updateMapAndHotspots() {
+            const boomHs = document.querySelector('.hotspot[data-component="boom"] .hotspot-state');
+            const axleHs = document.querySelector('.hotspot[data-component="axle"] .hotspot-state');
+            const steerKpi = document.getElementById('kpiSteer');
+            if (boomHs) {
+                const unfolded = !machine.boomFolded;
+                boomHs.textContent = (unfolded ? 'Unfolded' : 'Folded') + ' \u00b7 fill ' + (unfolded ? 'ready' : 'off');
+            }
+            if (axleHs) {
+                axleHs.textContent = getSteerLabel() + ' \u00b7 ' + (machine.topMode === 'transport' ? getAxleHeightLabel() : 'Drv off');
+            }
+            if (steerKpi) steerKpi.textContent = getSteerLabel();
+
+            if (COMPONENT_DATA.boom.rows[0]) {
+                COMPONENT_DATA.boom.rows[0][1] = isBoomFolded() ? 'Folded' : 'Unfolded';
+            }
+            if (COMPONENT_DATA.axle.rows[0]) {
+                COMPONENT_DATA.axle.rows[0][1] = getSteerLabel();
+            }
+            if (COMPONENT_DATA.axle.rows[2]) {
+                COMPONENT_DATA.axle.rows[2][1] = machine.topMode === 'transport'
+                    ? getAxleHeightLabel()
+                    : COMPONENT_DATA.axle.rows[2][1];
+            }
+
+            const boomHot = document.querySelector('.hotspot[data-component="boom"]');
+            if (boomHot) {
+                const ok = machine.topMode === 'field' ? !machine.boomFolded : machine.boomFolded;
+                boomHot.dataset.health = ok ? 'ok' : 'warn';
+            }
+
+            const wrap = document.getElementById('mapActionStatus');
+            wrap.innerHTML = '';
+            const cards = [];
+
+            if (machine.topMode === 'transport') {
+                cards.push({ label: 'Boom', value: getBoomStatusText(), tone: machine.boomFolded ? 'ok' : 'warn' });
+                cards.push({ label: 'Axle height', value: getAxleHeightLabel(), tone: '' });
+            } else if (machine.topMode === 'field') {
+                if (machine.boomFolded) {
+                    cards.push({ label: 'Boom', value: getBoomStatusText(), tone: 'warn' });
+                } else {
+                    cards.push({ label: 'Run', value: machine.runEnabled ? 'ON — crop flow' : 'OFF — turn', tone: machine.runEnabled ? 'ok' : '' });
+                    cards.push({ label: 'Boom', value: getBoomStatusText(), tone: 'ok' });
+                }
+            }
+
+            cards.forEach(function (c) {
+                const el = document.createElement('div');
+                el.className = 'map-status-card' + (c.tone ? ' ' + c.tone : '');
+                el.innerHTML = '<span class="map-status-label">' + c.label + '</span><span class="map-status-value">' + c.value + '</span>';
+                wrap.appendChild(el);
+            });
+
+            if (machine.topMode === 'transport') {
+                const steerWrap = document.createElement('div');
+                steerWrap.className = 'map-steer-gauge-wrap';
+                const pos = machine.transport.steerPosition;
+                const markerLeft = (50 + pos / 2) + '%';
+                steerWrap.innerHTML =
+                    '<span class="map-status-label">Steering</span>' +
+                    '<div class="map-steer-gauge" aria-label="Steering gauge">' +
+                    '<span class="steer-gauge-end">L</span>' +
+                    '<div class="steer-gauge-track">' +
+                    '<div class="steer-gauge-marker" style="left:' + markerLeft + '"></div>' +
+                    '</div>' +
+                    '<span class="steer-gauge-end">R</span>' +
+                    '</div>' +
+                    '<span class="map-status-value" style="display:block;margin-top:6px;font-size:12px;">' + getSteerLabel() + '</span>';
+                wrap.appendChild(steerWrap);
+            }
+
+            if (currentInspectorComponent) renderInspector(currentInspectorComponent);
+        }
+
+        function updateStateBanner() {
+            const banner = document.getElementById('stateBanner');
+            const root = document.querySelector('.wf-container');
+            let cfg = null;
+
+            if (machine.topMode === 'field' && machine.boomFolded) {
+                cfg = { text: 'Boom folded. Unfold before digging.', recovery: 'Use Boom Unfold (hold until sensor confirms)' };
+            } else if (machine.topMode === 'transport' && !machine.boomFolded) {
+                cfg = { text: 'Boom not folded. Fold for Transport mode.', recovery: 'Use Fold boom before road travel' };
+            } else if (machine.topMode === 'setup') {
+                cfg = { text: 'Controls disabled in Setup mode.', recovery: 'Switch to Field or Transport to run the machine' };
+            }
+
+            if (!cfg) {
+                banner.classList.remove('visible');
+                if (root) root.classList.remove('banner-visible');
+                return;
+            }
+            document.getElementById('stateBannerText').textContent = cfg.text;
+            document.getElementById('stateBannerRecovery').textContent = cfg.recovery;
+            banner.classList.add('visible');
+            if (root) root.classList.add('banner-visible');
+        }
+
+        function makeActionBtn(spec, onClick) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            if (spec.id) b.dataset.actionId = spec.id;
+            let cls = 'action-btn';
+            if (spec.primary) cls += ' action-btn-primary';
+            if (spec.danger) cls += ' action-btn-danger';
+            if (spec.toggle && spec.active) cls += ' active-toggle';
+            b.className = cls;
+            b.innerHTML = spec.label + (spec.sub ? '<small>' + spec.sub + '</small>' : '');
+            if (spec.hold) {
+                bindHoldAction(b, onClick || function () {});
+            } else if (spec.layer) {
+                b.onclick = function () { setLayer(spec.layer); showCmdToast(spec.label + ' (mock)'); };
+            } else if (onClick) {
+                b.onclick = onClick;
+            }
+            return b;
+        }
+
+        function renderActionBar() {
+            const primary = document.getElementById('actionButtons');
+            const pinned = document.getElementById('pinnedActionsWrap');
+            const moreBtn = document.getElementById('moreActionsBtn');
+            primary.innerHTML = '';
+            pinned.innerHTML = '';
+
+            const modeLabel = { transport: 'Transport', field: 'Field', setup: 'Setup' }[machine.topMode] || machine.topMode;
+            document.getElementById('actionBarLabel').textContent = 'Action bar \u2014 ' + modeLabel;
+
+            moreBtn.hidden = machine.topMode === 'setup';
+
+            if (machine.topMode === 'transport') {
+                primary.appendChild(makeActionBtn({
+                    id: 'fold-boom',
+                    label: 'Fold Boom',
+                    sub: 'hold 1.5 s',
+                    hold: true
+                }, function () {
+                    if (machine.boomFolded) {
+                        showCmdToast('Boom already folded');
+                    } else {
+                        setBoomFolded(true);
+                    }
+                }));
+                primary.appendChild(makeActionBtn({
+                    id: 'axle-up',
+                    label: 'Axle Up',
+                    sub: getAxleHeightLabel()
+                }, function () { adjustAxle(AXLE_STEP); }));
+                primary.appendChild(makeActionBtn({
+                    id: 'axle-down',
+                    label: 'Axle Down',
+                    sub: getAxleHeightLabel()
+                }, function () { adjustAxle(-AXLE_STEP); }));
+                primary.appendChild(makeActionBtn({
+                    id: 'steer-left',
+                    label: 'Steer Left',
+                    sub: getSteerLabel()
+                }, function () { adjustSteer(-STEER_STEP); }));
+                primary.appendChild(makeActionBtn({
+                    id: 'steer-center',
+                    label: 'Auto Center',
+                    sub: getSteerLabel()
+                }, function () { centerSteer(); }));
+                primary.appendChild(makeActionBtn({
+                    id: 'steer-right',
+                    label: 'Steer Right',
+                    sub: getSteerLabel()
+                }, function () { adjustSteer(STEER_STEP); }));
+            } else if (machine.topMode === 'setup') {
+                SETUP_ACTIONS.forEach(function (spec) {
+                    primary.appendChild(makeActionBtn(spec, function () { showCmdToast(spec.label + ' (mock)'); }));
+                });
+            } else if (machine.topMode === 'field') {
+                if (isBoomFolded()) {
+                    primary.appendChild(makeActionBtn({
+                        id: 'boom-unfold',
+                        label: 'Unfold Boom',
+                        sub: 'hold 1.5 s',
+                        hold: true
+                    }, function () { setBoomFolded(false); }));
+                } else {
+                    primary.appendChild(makeActionBtn({
+                        id: 'run-toggle',
+                        label: 'Run',
+                        sub: machine.runEnabled ? 'ON — tap to stop' : 'OFF — turn',
+                        primary: machine.runEnabled
+                    }, function () {
+                        machine.runEnabled = !machine.runEnabled;
+                        renderActionBar();
+                    }));
+                    if (!machine.runEnabled) {
+                        primary.appendChild(makeActionBtn({
+                            label: 'Start',
+                            sub: 'enable run / crop flow'
+                        }, function () {
+                            machine.runEnabled = true;
+                            renderActionBar();
+                        }));
+                    } else {
+                        primary.appendChild(makeActionBtn({
+                            label: 'End',
+                            sub: 'pause flow / turn'
+                        }, function () {
+                            machine.runEnabled = false;
+                            renderActionBar();
+                        }));
+                    }
+                    FIELD_PINNED.forEach(function (spec) {
+                        pinned.appendChild(makeActionBtn(spec, function () {
+                            if (spec.id === 'stop-all') {
+                                machine.runEnabled = false;
+                                showCmdToast('Stop All (mock)');
+                            } else {
+                                showCmdToast(spec.label + ' (mock)');
+                            }
+                            renderActionBar();
+                        }));
+                    });
+                }
+            }
+
+            updateStateBanner();
+            updateMapAndHotspots();
+            updateCmdContextHint();
+        }
+
+        function setTopMode(mode, btn) {
+            machine.topMode = mode;
+            document.querySelectorAll('.mode-strip .phase-step').forEach(function (el) {
+                el.classList.toggle('active', el.dataset.mode === mode);
+            });
+            renderActionBar();
         }
 
         // Touch-first actions overlay (chips + recents + stepper)
@@ -1014,8 +1559,8 @@
             { id: 'all', label: 'All' },
             { id: 'recent', label: 'Recent' },
             { id: 'chains', label: 'Chains' },
-            { id: 'boom', label: 'Boom' },
-            { id: 'table', label: 'Table' },
+            { id: 'boom', label: 'Boom / fill' },
+            { id: 'table', label: 'Cleaning table' },
             { id: 'digger', label: 'Digger' },
             { id: 'axle', label: 'Axle' },
             { id: 'display', label: 'Display' },
@@ -1026,31 +1571,31 @@
         const CMD_ACTIONS = [
             { id: 'chain-speed', label: 'Set master chain speed', category: 'chains', component: 'chains',
               type: 'stepper', value: 265, unit: 'fpm', step: 5, min: 200, max: 320, presets: [250, 265, 280],
-              phases: ['harvest', 'headland'] },
+              modes: ['field'] },
             { id: 'shaker-split', label: 'Set shaker split (primary / secondary)', category: 'chains', component: 'chains',
-              type: 'navigate', layer: 'edit', phases: ['harvest'] },
+              type: 'navigate', layer: 'edit', modes: ['field'] },
             { id: 'digger-pressure', label: 'Set digger nose pressure target', category: 'digger', component: 'digger',
               type: 'stepper', value: 900, unit: 'psi', step: 25, min: 700, max: 1100, presets: [850, 900, 950],
-              phases: ['harvest', 'entry'] },
-            { id: 'boom-unfold', label: 'Unfold boom', category: 'boom', component: 'boom',
-              type: 'confirm', confirm: 'Unfold boom now?', phases: ['entry', 'transport'] },
+              modes: ['field'] },
+            { id: 'boom-unfold', label: 'Unfold boom (hold-to-run)', category: 'boom', component: 'boom',
+              type: 'confirm', confirm: 'Hold Unfold until position sensor confirms open?', modes: ['field'] },
             { id: 'boom-fold', label: 'Fold boom for transport', category: 'boom',
-              type: 'confirm', confirm: 'Fold boom for transport?', phases: ['transport', 'unload'] },
-            { id: 'table-adjust', label: 'Open table gap / height / angle', category: 'table', component: 'table',
-              type: 'navigate', layer: 'edit' },
+              type: 'confirm', confirm: 'Fold boom for transport?', modes: ['transport'] },
+            { id: 'table-adjust', label: 'Open cleaning table gap / height / angle', category: 'table', component: 'table',
+              type: 'navigate', layer: 'edit', modes: ['field'] },
             { id: 'wheel-drive', label: 'Engage wheel drive', category: 'axle', component: 'axle',
-              type: 'instant', phases: ['harvest'] },
-            { id: 'preset-soft', label: 'Apply preset: Soft Soil Dig', category: 'presets', type: 'instant' },
-            { id: 'ack-boom-alarm', label: 'Acknowledge boom folded warning', category: 'alarms', type: 'instant' },
-            { id: 'diag-digger-io', label: 'Show I/O for digger nose pressure', category: 'digger', component: 'digger',
-              type: 'navigate', layer: 'diagnose' }
+              type: 'instant', modes: ['field'] },
+            { id: 'preset-digger', label: 'Apply digger preset', category: 'presets', type: 'instant', modes: ['field', 'setup'] },
+            { id: 'preset-clean', label: 'Apply clean preset', category: 'presets', type: 'instant', modes: ['field', 'setup'] },
+            { id: 'diag-digger-io', label: 'Diagnostics: digger nose I/O', category: 'digger', component: 'digger',
+              type: 'navigate', layer: 'diagnose', modes: ['field'] },
+            { id: 'chain-stall', label: 'Chain stalled: primary — reverse if allowed', category: 'alarms', type: 'instant', modes: ['field'] }
         ];
 
         let cmdActiveChip = 'all';
-        let cmdRecents = ['chain-speed', 'digger-pressure', 'boom-unfold'];
+        let cmdRecents = ['chain-speed', 'digger-pressure', 'preset-digger', 'boom-unfold'];
         let cmdStepperAction = null;
         let cmdStepperDraft = 0;
-        let currentPhase = 'harvest';
 
         function getCmdMeta(action) {
             if (action.type === 'stepper') return action.value + ' ' + action.unit;
@@ -1059,8 +1604,10 @@
         }
 
         function isCmdContextual(action) {
-            if (!action.phases) return false;
-            return action.phases.indexOf(currentPhase) !== -1;
+            if (!action.modes) return false;
+            if (action.modes.indexOf(machine.topMode) === -1) return false;
+            if (machine.topMode === 'field' && machine.boomFolded) return action.id === 'boom-unfold';
+            return machine.topMode === 'field' && !machine.boomFolded;
         }
 
         function buildCmdChips() {
@@ -1159,12 +1706,11 @@
         }
 
         function updateCmdContextHint() {
-            const phaseBtn = document.querySelector('.phase-step.active');
-            const phaseLabel = phaseBtn ? phaseBtn.textContent.trim() : currentPhase;
-            const sel = currentInspectorComponent
-                ? ' · ' + (COMPONENT_DATA[currentInspectorComponent] ? COMPONENT_DATA[currentInspectorComponent].title : currentInspectorComponent) + ' selected'
-                : '';
-            document.getElementById('cmdContextHint').textContent = phaseLabel + sel;
+            let hint = { transport: 'Transport', field: 'Field', setup: 'Setup' }[machine.topMode] || machine.topMode;
+            if (currentInspectorComponent) {
+                hint += ' \u00b7 ' + (COMPONENT_DATA[currentInspectorComponent] ? COMPONENT_DATA[currentInspectorComponent].title : currentInspectorComponent) + ' selected';
+            }
+            document.getElementById('cmdContextHint').textContent = hint;
         }
 
         function openCmd() {
@@ -1248,10 +1794,12 @@
             if (!cmdStepperAction) return;
             cmdStepperAction.value = cmdStepperDraft;
             if (cmdStepperAction.id === 'chain-speed') {
-                const chainVal = document.querySelector('.hud-kpi[onclick*="chains"] .hud-kpi-value');
+                const chainVal = document.getElementById('kpiChain');
                 if (chainVal) chainVal.textContent = cmdStepperDraft + ' fpm';
                 const hotspot = document.querySelector('.hotspot[data-component="chains"] .hotspot-state');
                 if (hotspot) hotspot.textContent = cmdStepperDraft + ' fpm';
+                const rows = COMPONENT_DATA.chains && COMPONENT_DATA.chains.rows;
+                if (rows && rows[0]) rows[0][1] = cmdStepperDraft + ' / ' + cmdStepperDraft + ' fpm';
             }
             if (cmdStepperAction.id === 'digger-pressure') {
                 const hotspot = document.querySelector('.hotspot[data-component="digger"] .hotspot-state');
@@ -1276,6 +1824,16 @@
             }
             if (action.type === 'confirm') {
                 if (!window.confirm(action.confirm)) return;
+                if (action.id === 'boom-fold') {
+                    setBoomFolded(true);
+                    return;
+                }
+            }
+            if (action.id === 'boom-unfold') {
+                setBoomFolded(false);
+                pushCmdRecent(action.id);
+                closeCmd();
+                return;
             }
             pushCmdRecent(action.id);
             showCmdToast(action.label + ' (mock)');
@@ -1295,7 +1853,7 @@
             if (currentInspectorComponent) closeInspector();
         });
 
-        setPhase('harvest', document.querySelector('.phase-step.active'));
+        renderActionBar();
 
         function scaleFit() {
             const container = document.querySelector('.wf-container');
