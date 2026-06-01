@@ -384,26 +384,50 @@
             vertical-align: top;
         }
 
-        .home-hotspot-layer {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 2;
+        .home-harvester-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            gap: 8px;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .home-harvester-layout .home-harvester-stack {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .home-hotspot-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+            width: 100%;
         }
 
         .home-hotspot {
-            position: absolute;
-            left: var(--hx, 50%);
-            top: var(--hy, 50%);
-            transform: translate(-50%, -50%);
+            position: static;
+            left: auto;
+            top: auto;
+            transform: none;
             pointer-events: auto;
-            min-width: 56px;
+            min-width: 52px;
+            height: 48px;
             min-height: 48px;
-            padding: 8px 14px;
+            padding: 0 12px;
             border-radius: var(--m3-radius-md);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.05em;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
             font-family: 'Roboto', sans-serif;
             background: rgba(12, 14, 18, 0.88);
             color: #fff;
@@ -411,12 +435,24 @@
             box-shadow: none;
             cursor: pointer;
             transition: background-color 0.08s ease, border-color 0.08s ease, color 0.08s ease;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .home-hotspot:hover {
             background: rgba(46, 125, 50, 0.95);
             border-color: #fff;
             color: #fff;
+        }
+
+        .home-hotspot.active {
+            background: var(--btn-active-bg);
+            border-color: var(--focus-ring-color);
+            color: var(--btn-active-text);
+            box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--focus-ring-color) 55%, transparent);
         }
 
         .home-hotspot:active {
@@ -3817,26 +3853,120 @@
             min-width: 0;
         }
 
-        /* ctrl-tab-home in functional layout: just auto panel, centred */
+        #ctrl-tab-diagnostic.ctrl-tab-content {
+            padding: 0;
+            overflow: hidden;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #ctrl-tab-diagnostic.ctrl-tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .func-diag-panel-content {
+            display: flex;
+            flex-direction: column;
+            grid-template-columns: 1fr;
+            padding: 0;
+            gap: 0;
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .func-diag-panel-content .diag-screen {
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+        }
+
+        #ctrl-tab-diagnostic {
+            min-height: 0;
+            height: 100%;
+        }
+
+        /* ctrl-tab-home in functional layout: auto status cards (legacy panel) */
         #ctrl-tab-home.func-auto-panel-tab {
             display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 20px 16px;
             overflow-y: auto;
         }
 
         #ctrl-tab-home.func-auto-panel-tab.active {
+            display: block;
+        }
+
+        .m3-auto-status-card .m3-auto-status-body {
             display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 72px;
+            padding: 8px 12px;
         }
 
-        #ctrl-tab-home.func-auto-panel-tab .home-auto-panel {
-            width: 100%;
-            max-width: 400px;
+        .m3-auto-status-led {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
-        /* Functional right-nav tabs (8 items) */
+        .m3-auto-status-led--manual {
+            background: color-mix(in srgb, var(--text-muted) 70%, var(--panel-bg));
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--border-color) 80%, transparent);
+        }
+
+        .m3-auto-status-led--auto {
+            background: var(--status-ok);
+            box-shadow: 0 0 6px color-mix(in srgb, var(--status-ok) 60%, transparent);
+        }
+
+        .m3-auto-status-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .m3-auto-mode-panel .m3-auto-mode-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            padding: 2px 4px 4px;
+        }
+
+        .m3-auto-mode-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-height: 34px;
+            min-width: 0;
+            padding: 4px 8px;
+            border-radius: var(--m3-radius-md);
+            background: var(--panel-bg);
+            border: var(--m3-panel-border) var(--border-color);
+        }
+
+        .m3-auto-mode-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-color);
+            line-height: 1.2;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .m3-auto-mode-row .m3-auto-status-led {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Functional right-nav tabs (7 items) */
         .func-tabs-container {
             width: 178px;
             background-color: var(--panel-elev);
@@ -3923,6 +4053,23 @@
             grid-column: 1 / -1;
         }
 
+        .func-panel-content.func-diag-panel-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 0;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        .func-panel-content.func-diag-panel-content .diag-screen {
+            width: 100%;
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            box-sizing: border-box;
+        }
+
         .func-panel-header {
             display: flex;
             flex-direction: column;
@@ -3950,19 +4097,14 @@
             gap: 12px;
         }
 
-        /* Transport panel boom fold */
+        /* Transport panel */
         .func-transport-content {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            padding: 16px;
-            overflow-y: auto;
+            height: 100%;
         }
 
-        .func-transport-boom-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+        .func-transport-content > .func-panel-header,
+        .func-transport-content > .func-transport-boom-section {
+            grid-column: 1 / -1;
         }
 
         @media (max-width: 1540px) {
@@ -4205,14 +4347,18 @@
                             <span id="m3MessageText">Boom folded; unfold to operate</span>
                         </div>
                         <div class="home-workspace-visual">
-                            <div class="home-harvester-stack">
-                                <img class="home-harvester-img" src="img/6844_R_ISO_Front.png" alt="Spudnik 6844 MultiSep harvester" />
-                                <div class="home-hotspot-layer">
-                                    <button type="button" class="home-hotspot" style="--hx: 48%; --hy: 74%;" title="Open Digger" aria-label="Open Digger workspace" onclick="activateCtrlTabFromHotspot('digger')">Digger</button>
-                                    <button type="button" class="home-hotspot" style="--hx: 66%; --hy: 54%;" title="Open Chains" aria-label="Open Chains workspace" onclick="activateCtrlTabFromHotspot('chains')">Chains</button>
-                                    <button type="button" class="home-hotspot" style="--hx: 46%; --hy: 26%;" title="Open Table" aria-label="Open Table workspace" onclick="activateCtrlTabFromHotspot('table')">Table</button>
-                                    <button type="button" class="home-hotspot" style="--hx: 84%; --hy: 22%;" title="Open Boom" aria-label="Open Boom workspace" onclick="activateCtrlTabFromHotspot('boom')">Boom</button>
-                                    <button type="button" class="home-hotspot" style="--hx: 16%; --hy: 60%;" title="Open Axle" aria-label="Open Axle workspace" onclick="activateCtrlTabFromHotspot('axle')">Axle</button>
+                            <div class="home-harvester-layout">
+                                <div class="home-hotspot-row home-hotspot-row--top" role="group" aria-label="Upper system shortcuts">
+                                    <button type="button" class="home-hotspot" data-hotspot="table" title="Open Table" aria-label="Open Table workspace" aria-pressed="false" onclick="activateCtrlTabFromHotspot('table', this)">Table</button>
+                                    <button type="button" class="home-hotspot" data-hotspot="boom" title="Open Boom" aria-label="Open Boom workspace" aria-pressed="false" onclick="activateCtrlTabFromHotspot('boom', this)">Boom</button>
+                                </div>
+                                <div class="home-harvester-stack">
+                                    <img class="home-harvester-img" src="img/6844_R_ISO_Front.png" alt="Spudnik 6844 MultiSep harvester" />
+                                </div>
+                                <div class="home-hotspot-row home-hotspot-row--bottom" role="group" aria-label="Lower system shortcuts">
+                                    <button type="button" class="home-hotspot" data-hotspot="axle" title="Open Axle" aria-label="Open Axle workspace" aria-pressed="false" onclick="activateCtrlTabFromHotspot('axle', this)">Axle</button>
+                                    <button type="button" class="home-hotspot" data-hotspot="chains" title="Open Chains" aria-label="Open Chains workspace" aria-pressed="false" onclick="activateCtrlTabFromHotspot('chains', this)">Chains</button>
+                                    <button type="button" class="home-hotspot" data-hotspot="digger" title="Open Digger" aria-label="Open Digger workspace" aria-pressed="false" onclick="activateCtrlTabFromHotspot('digger', this)">Digger</button>
                                 </div>
                             </div>
                         </div>
@@ -4233,52 +4379,56 @@
                     <!-- Center: functional content panels -->
                     <div class="workspace-wrap">
                         <div id="ctrl-tab-home" class="ctrl-tab-content func-auto-panel-tab">
-                            <div class="home-auto-panel hmi-panel">
-                                <h2 class="home-auto-heading">Auto mode:</h2>
-                                <div class="home-auto-toggles">
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-chains">Chains</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-chains" data-m3-auto-key="chains" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                            <div class="func-panel-content">
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-chains-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-chains-title">Chains</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="chains" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="chains">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-digger">Digger</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-digger" data-m3-auto-key="digger" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-digger-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-digger-title">Digger</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="digger" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="digger">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-hump">Hump</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-hump" data-m3-auto-key="hump" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-hump-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-hump-title">Hump</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="hump" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="hump">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-depth">Depth Wheels</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-depth" data-m3-auto-key="depth" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-depth-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-depth-title">Depth Wheels</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="depth" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="depth">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-primary">Primary Shaker</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-primary" data-m3-auto-key="primaryShaker" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-primary-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-primary-title">Primary Shaker</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="primaryShaker" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="primaryShaker">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-secondary">Secondary Shaker</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-secondary" data-m3-auto-key="secondaryShaker" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-secondary-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-secondary-title">Secondary Shaker</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="secondaryShaker" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="secondaryShaker">Manual</span>
                                     </div>
-                                    <div class="m3-auto-switch-row">
-                                        <span class="m3-auto-switch-label" id="m3-auto-lbl-axle">Axle</span>
-                                        <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="m3-auto-lbl-axle" data-m3-auto-key="axle" onclick="toggleM3AutoFromElement(this)">
-                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                        </button>
+                                </section>
+                                <section class="digger-quad hmi-panel m3-auto-status-card" style="padding:12px;" aria-labelledby="m3-auto-status-axle-title">
+                                    <h3 class="digger-quad-title" id="m3-auto-status-axle-title">Axle</h3>
+                                    <div class="m3-auto-status-body" role="status" aria-live="polite">
+                                        <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="axle" aria-hidden="true"></span>
+                                        <span class="m3-auto-status-text" data-auto-status-text="axle">Manual</span>
                                     </div>
-                                </div>
+                                </section>
                             </div>
                         </div>
                         <div id="ctrl-tab-digger" class="ctrl-tab-content">
@@ -4902,11 +5052,11 @@
                                     <h3 class="digger-quad-title" id="fn-home-nose-title">Digger Nose</h3>
                                     <div class="digger-quad-body digger-nose-body">
                                         <div class="digger-nose-col digger-nose-col--psi">
-                                            <button type="button" class="digger-btn digger-btn-icon" aria-label="Increase nose pressure" onclick="stepDiggerValue(this.closest('section'),'psi',1)">
+                                            <button type="button" class="digger-btn digger-btn-icon" aria-label="Increase nose pressure" onclick="adjustDiggerNosePsi(1)">
                                                 <img class="digger-btn-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" />
                                             </button>
                                             <div class="digger-nose-readout" data-func-readout="nose-psi">0 psi</div>
-                                            <button type="button" class="digger-btn digger-btn-icon" aria-label="Decrease nose pressure" onclick="stepDiggerValue(this.closest('section'),'psi',-1)">
+                                            <button type="button" class="digger-btn digger-btn-icon" aria-label="Decrease nose pressure" onclick="adjustDiggerNosePsi(-1)">
                                                 <img class="digger-btn-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" />
                                             </button>
                                         </div>
@@ -4986,6 +5136,41 @@
                                                 <span class="digger-gauge-tick digger-gauge-tick--min">0</span>
                                             </div>
                                             <span class="digger-gauge-num digger-gauge-num--actual" data-gauge-role="actual">0</span>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <!-- Auto Mode -->
+                                <section class="digger-quad hmi-panel m3-auto-mode-panel" style="padding:12px;" aria-labelledby="fn-home-auto-title">
+                                    <h3 class="digger-quad-title" id="fn-home-auto-title">Auto Mode</h3>
+                                    <div class="digger-quad-body m3-auto-mode-list">
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Chains</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="chains" role="status" aria-live="polite" aria-label="Chains: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Digger</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="digger" role="status" aria-live="polite" aria-label="Digger: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Hump</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="hump" role="status" aria-live="polite" aria-label="Hump: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Depth Wheels</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="depth" role="status" aria-live="polite" aria-label="Depth Wheels: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Pri Shaker</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="primaryShaker" role="status" aria-live="polite" aria-label="Primary Shaker: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Sec Shaker</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="secondaryShaker" role="status" aria-live="polite" aria-label="Secondary Shaker: Manual"></span>
+                                        </div>
+                                        <div class="m3-auto-mode-row">
+                                            <span class="m3-auto-mode-label">Axle</span>
+                                            <span class="m3-auto-status-led m3-auto-status-led--manual" data-auto-status-key="axle" role="status" aria-live="polite" aria-label="Axle: Manual"></span>
                                         </div>
                                     </div>
                                 </section>
@@ -5329,7 +5514,7 @@
 
                         <!-- ── ctrl-tab-transport: Transport (boom fold + status) ─ -->
                         <div id="ctrl-tab-transport" class="ctrl-tab-content">
-                            <div class="func-transport-content">
+                            <div class="func-panel-content func-transport-content">
                                 <div class="func-panel-header">
                                     <p class="func-panel-subtitle">Boom must be folded for transport and unfolded for harvesting</p>
                                 </div>
@@ -5346,13 +5531,254 @@
                                         </div>
                                     </div>
                                 </section>
+                                <section class="axle-panel axle-panel--height hmi-panel" aria-label="Machine height and roll">
+                                    <h3 class="axle-section-title">Axle</h3>
+                                    <div class="axle-height-body">
+                                        <div class="digger-gauge-stack axle-height-gauge-stack" role="group" aria-label="Left machine height">
+                                            <span class="digger-gauge-num digger-gauge-num--target" data-gauge-role="target">0</span>
+                                            <div class="digger-gauge" data-actual="28.5714" data-target="28.5714" style="--actual:28.5714;--target:28.5714;" role="meter" aria-label="Left machine height" aria-valuemin="-40" aria-valuemax="100" aria-valuenow="0">
+                                                <div class="digger-gauge-track"></div>
+                                                <div class="digger-gauge-fill"></div>
+                                                <div class="digger-gauge-target"></div>
+                                                <span class="digger-gauge-tick digger-gauge-tick--max">100</span>
+                                                <span class="digger-gauge-tick digger-gauge-tick--min">0</span>
+                                            </div>
+                                            <span class="digger-gauge-num digger-gauge-num--actual" data-gauge-role="actual">0</span>
+                                        </div>
+                                        <div class="axle-dpad" role="group" aria-label="Height and roll jog">
+                                            <button type="button" class="axle-dpad-btn" data-area="up" aria-label="Raise machine"><img class="m3-panel-icon-img" src="img/arrow_up_20.png" alt="" /></button>
+                                            <button type="button" class="axle-dpad-btn" data-area="left" aria-label="Roll left"><img class="m3-panel-icon-img" src="img/arrow_top_left_20.png" alt="" /></button>
+                                            <button type="button" class="m3-auto-pill axle-dpad-btn--auto" data-m3-auto-key="axle" aria-pressed="false" onclick="toggleM3AutoFromElement(this)">Auto</button>
+                                            <button type="button" class="axle-dpad-btn" data-area="right" aria-label="Roll right"><img class="m3-panel-icon-img" src="img/arrow_top_right_20.png" alt="" /></button>
+                                            <button type="button" class="axle-dpad-btn" data-area="down" aria-label="Lower machine"><img class="m3-panel-icon-img" src="img/arrow_down_20.png" alt="" /></button>
+                                        </div>
+                                        <div class="digger-gauge-stack axle-height-gauge-stack" role="group" aria-label="Right machine height">
+                                            <span class="digger-gauge-num digger-gauge-num--target" data-gauge-role="target">0</span>
+                                            <div class="digger-gauge" data-actual="28.5714" data-target="28.5714" style="--actual:28.5714;--target:28.5714;" role="meter" aria-label="Right machine height" aria-valuemin="-40" aria-valuemax="100" aria-valuenow="0">
+                                                <div class="digger-gauge-track"></div>
+                                                <div class="digger-gauge-fill"></div>
+                                                <div class="digger-gauge-target"></div>
+                                                <span class="digger-gauge-tick digger-gauge-tick--max">100</span>
+                                                <span class="digger-gauge-tick digger-gauge-tick--min">0</span>
+                                            </div>
+                                            <span class="digger-gauge-num digger-gauge-num--actual" data-gauge-role="actual">0</span>
+                                        </div>
+                                    </div>
+                                </section>
+                                <section class="axle-panel axle-panel--steer hmi-panel" aria-label="Steering">
+                                    <h3 class="axle-section-title">Steering</h3>
+                                    <div class="axle-steer-bar" role="slider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" aria-valuetext="Steering 50% left to right" aria-label="Steering position" style="--axle-steer-pct: 50%;">
+                                        <div class="axle-steer-fill" aria-hidden="true"></div>
+                                        <div class="axle-steer-center" aria-hidden="true"></div>
+                                        <div class="axle-steer-indicator" aria-hidden="true"></div>
+                                    </div>
+                                    <div class="axle-steer-btns">
+                                        <button type="button" class="axle-dpad-btn" aria-label="Steer left" onclick="axleSteerNudge(-1)"><img class="m3-panel-icon-img" src="img/arrow_rev_20.png" alt="" /></button>
+                                        <button type="button" class="axle-dpad-btn axle-dpad-btn--wide" aria-label="Center steering" onclick="axleSteerCenter()">Center</button>
+                                        <button type="button" class="axle-dpad-btn" aria-label="Steer right" onclick="axleSteerNudge(1)"><img class="m3-panel-icon-img" src="img/arrow_fwd_20.png" alt="" /></button>
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+
+                        <!-- Diagnostic panel (functional workspace) -->
+                        <div id="ctrl-tab-diagnostic" class="ctrl-tab-content">
+                            <div class="func-panel-content func-diag-panel-content">
+                            <div class="diag-screen">
+                                                <header class="diag-screen__header">
+                                                    <button type="button" class="diag-screen__nav" aria-label="Previous diagnostic group">&#8249;</button>
+                                                    <h1 class="diag-screen__title">1. Digger/Hump/Shakers</h1>
+                                                    <button type="button" class="diag-screen__nav" aria-label="Next diagnostic group">&#8250;</button>
+                                                </header>
+                                                <div class="diag-row">
+                                                    <section class="diag-half" aria-labelledby="diagInHead">
+                                                        <h2 class="diag-panel__head" id="diagInHead">Inputs</h2>
+                                                        <div class="diag-panel__list">
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Digger nose pos RH</div>
+                                                                    <div class="diag-field__wire">S4 In3 Pin13, Block4 Port5B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0.0</span>
+                                                                    <span class="diag-field__unit">mA</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Hump adjust pos</div>
+                                                                    <div class="diag-field__wire">S4 In3 Pin14, Block1 Port7A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0.0</span>
+                                                                    <span class="diag-field__unit">mA</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Diggernose prs B</div>
+                                                                    <div class="diag-field__wire">S4 In3 Pin22, Block1 Port1A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0.0</span>
+                                                                    <span class="diag-field__unit">mA</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel pos RH</div>
+                                                                    <div class="diag-field__wire">S4X6 In Pin13, Block4 Port6B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0.0</span>
+                                                                    <span class="diag-field__unit">mA</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel pos LH</div>
+                                                                    <div class="diag-field__wire">S4X6 In Pin14, Block7 Port5B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0.0</span>
+                                                                    <span class="diag-field__unit">mA</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </section>
+                                                    <section class="diag-half" aria-labelledby="diagOutHead">
+                                                        <h2 class="diag-panel__head" id="diagOutHead">Outputs</h2>
+                                                        <div class="diag-panel__list">
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Digger A RH</div>
+                                                                    <div class="diag-field__wire">S4 Out1 Pin1 (1T), Block1 Port3A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Digger B RH</div>
+                                                                    <div class="diag-field__wire">S4 Out1 Pin3 (2T), Block1 Port3B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Digger float RH</div>
+                                                                    <div class="diag-field__wire">S4 Out1 Pin7 (5T), Block1 Port8A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">Toggle</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Hump adjust A</div>
+                                                                    <div class="diag-field__wire">S4 Out1 Pin13 (9T), Block1 Port4A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Hump adjust B</div>
+                                                                    <div class="diag-field__wire">S4 Out1 Pin15 (10T), Block1 Port4B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Pri shaker</div>
+                                                                    <div class="diag-field__wire">S4 Out3 Pin3 (34T), Block1 Port2A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Sec shaker</div>
+                                                                    <div class="diag-field__wire">S4 Out3 Pin4 (35T), Block1 Port2B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Side elev shaker</div>
+                                                                    <div class="diag-field__wire">S4 Out3 Pin15 (42T), Block1 Port7B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel A RH</div>
+                                                                    <div class="diag-field__wire">S4X6 Out Pin4 (3XT), Block4 Port1A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel B RH</div>
+                                                                    <div class="diag-field__wire">S4X6 Out Pin6 (4XT), Block4 Port1B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel A LH</div>
+                                                                    <div class="diag-field__wire">S4X6 Out Pin7 (5XT), Block5 Port1A</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="diag-field">
+                                                                <div class="diag-field__meta">
+                                                                    <div class="diag-field__label">Depthwheel B LH</div>
+                                                                    <div class="diag-field__wire">S4X6 Out Pin9 (6XT), Block5 Port1B</div>
+                                                                </div>
+                                                                <div class="diag-field__value-wrap">
+                                                                    <span class="diag-field__value">0</span>
+                                                                    <span class="diag-field__unit">PWM</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </section>
+                                                </div>
+                                            </div>
                             </div>
                         </div>
 
                     </div>
                     <nav class="func-tabs-container">
                         <button type="button" class="func-tab-btn active" data-func="home" onclick="switchFuncTab('home', this)">Home</button>
-                        <button type="button" class="func-tab-btn" data-func="auto" onclick="switchFuncTab('auto', this)">Auto</button>
                         <button type="button" class="func-tab-btn" data-func="flow" onclick="switchFuncTab('flow', this)">Flow</button>
                         <button type="button" class="func-tab-btn" data-func="cleaning" onclick="switchFuncTab('cleaning', this)">Cleaning</button>
                         <button type="button" class="func-tab-btn" data-func="loading" onclick="switchFuncTab('loading', this)">Loading</button>
@@ -5364,197 +5790,7 @@
                 </main>
             </div>
 
-            <div id="view-diagnostic" class="view">
-                <div class="diag-screen">
-                    <header class="diag-screen__header">
-                        <button type="button" class="diag-screen__nav" aria-label="Previous diagnostic group">&#8249;</button>
-                        <h1 class="diag-screen__title">1. Digger/Hump/Shakers</h1>
-                        <button type="button" class="diag-screen__nav" aria-label="Next diagnostic group">&#8250;</button>
-                    </header>
-                    <div class="diag-row">
-                        <section class="diag-half" aria-labelledby="diagInHead">
-                            <h2 class="diag-panel__head" id="diagInHead">Inputs</h2>
-                            <div class="diag-panel__list">
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Digger nose pos RH</div>
-                                        <div class="diag-field__wire">S4 In3 Pin13, Block4 Port5B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0.0</span>
-                                        <span class="diag-field__unit">mA</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Hump adjust pos</div>
-                                        <div class="diag-field__wire">S4 In3 Pin14, Block1 Port7A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0.0</span>
-                                        <span class="diag-field__unit">mA</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Diggernose prs B</div>
-                                        <div class="diag-field__wire">S4 In3 Pin22, Block1 Port1A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0.0</span>
-                                        <span class="diag-field__unit">mA</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel pos RH</div>
-                                        <div class="diag-field__wire">S4X6 In Pin13, Block4 Port6B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0.0</span>
-                                        <span class="diag-field__unit">mA</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel pos LH</div>
-                                        <div class="diag-field__wire">S4X6 In Pin14, Block7 Port5B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0.0</span>
-                                        <span class="diag-field__unit">mA</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                        <section class="diag-half" aria-labelledby="diagOutHead">
-                            <h2 class="diag-panel__head" id="diagOutHead">Outputs</h2>
-                            <div class="diag-panel__list">
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Digger A RH</div>
-                                        <div class="diag-field__wire">S4 Out1 Pin1 (1T), Block1 Port3A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Digger B RH</div>
-                                        <div class="diag-field__wire">S4 Out1 Pin3 (2T), Block1 Port3B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Digger float RH</div>
-                                        <div class="diag-field__wire">S4 Out1 Pin7 (5T), Block1 Port8A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">Toggle</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Hump adjust A</div>
-                                        <div class="diag-field__wire">S4 Out1 Pin13 (9T), Block1 Port4A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Hump adjust B</div>
-                                        <div class="diag-field__wire">S4 Out1 Pin15 (10T), Block1 Port4B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Pri shaker</div>
-                                        <div class="diag-field__wire">S4 Out3 Pin3 (34T), Block1 Port2A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Sec shaker</div>
-                                        <div class="diag-field__wire">S4 Out3 Pin4 (35T), Block1 Port2B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Side elev shaker</div>
-                                        <div class="diag-field__wire">S4 Out3 Pin15 (42T), Block1 Port7B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel A RH</div>
-                                        <div class="diag-field__wire">S4X6 Out Pin4 (3XT), Block4 Port1A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel B RH</div>
-                                        <div class="diag-field__wire">S4X6 Out Pin6 (4XT), Block4 Port1B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel A LH</div>
-                                        <div class="diag-field__wire">S4X6 Out Pin7 (5XT), Block5 Port1A</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                                <div class="diag-field">
-                                    <div class="diag-field__meta">
-                                        <div class="diag-field__label">Depthwheel B LH</div>
-                                        <div class="diag-field__wire">S4X6 Out Pin9 (6XT), Block5 Port1B</div>
-                                    </div>
-                                    <div class="diag-field__value-wrap">
-                                        <span class="diag-field__value">0</span>
-                                        <span class="diag-field__unit">PWM</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
-                </div>
-            </div>
+            <div id="view-diagnostic" class="view" hidden aria-hidden="true"></div>
 
             <div id="view-settings" class="view">
                 <div class="settings-row">
@@ -6377,8 +6613,29 @@
             if (panel) panel.classList.add('active');
         }
 
-        function activateCtrlTabFromHotspot(tabName) {
-            /* Hotspot controls are independent from functional tabs on the right. */
+        var _activeHotspotTab = null;
+
+        function clearHotspotSelection() {
+            document.querySelectorAll('.home-hotspot').forEach(function (b) {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+            });
+            _activeHotspotTab = null;
+        }
+
+        function clearFuncTabSelection() {
+            document.querySelectorAll('.func-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        }
+
+        function activateCtrlTabFromHotspot(tabName, btn) {
+            clearFuncTabSelection();
+            clearHotspotSelection();
+            _activeHotspotTab = tabName;
+            var hotspotBtn = btn || document.querySelector('.home-hotspot[data-hotspot="' + tabName + '"]');
+            if (hotspotBtn) {
+                hotspotBtn.classList.add('active');
+                hotspotBtn.setAttribute('aria-pressed', 'true');
+            }
             switchCtrlTab(tabName);
         }
 
@@ -6397,12 +6654,11 @@
         /* Map each functional tab to a ctrl-tab name (for control-view tabs) or a view name */
         var FUNC_TAB_CTRL_MAP = {
             'home':       'func-home',
-            'auto':       'home',
             'flow':       'flow',
             'cleaning':   'cleaning',
             'loading':    'loading',
             'transport':  'transport',
-            'diagnostic': 'home'   /* show auto/home panel as lightweight diagnostic overview */
+            'diagnostic': 'diagnostic'
         };
 
         /* Previous non-modal func tab to restore when closing a modal */
@@ -6414,8 +6670,10 @@
             if (funcName === 'settings') { openFuncModal('settings', btn); return; }
             if (funcName === 'help')     { openFuncModal('help', btn); return; }
 
+            clearHotspotSelection();
+
             /* Deactivate all func nav buttons */
-            document.querySelectorAll('.func-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            clearFuncTabSelection();
             if (btn) btn.classList.add('active');
 
             /* Ensure view-control is active */
@@ -6450,8 +6708,10 @@
             modal.hidden = false;
             document.body.classList.add('func-modal-open');
 
+            clearHotspotSelection();
+
             /* Visually highlight the Settings/Help tab button without changing the panel */
-            document.querySelectorAll('.func-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            clearFuncTabSelection();
             if (triggerBtn) triggerBtn.classList.add('active');
             /* Disable other func tab buttons while modal is open */
             document.querySelectorAll('.func-tab-btn:not([data-func="' + name + '"])').forEach(function (b) {
@@ -6497,6 +6757,36 @@
             return false;
         }
 
+        var M3_AUTO_STATUS_LABELS = {
+            chains: 'Chains',
+            digger: 'Digger',
+            hump: 'Hump',
+            depth: 'Depth Wheels',
+            primaryShaker: 'Primary Shaker',
+            secondaryShaker: 'Secondary Shaker',
+            axle: 'Axle'
+        };
+
+        function refreshM3AutoStatusIndicator(key, on) {
+            if (typeof on === 'undefined') on = readM3AutoKey(key);
+            var label = M3_AUTO_STATUS_LABELS[key] || key;
+            var stateText = on ? 'Auto' : 'Manual';
+            document.querySelectorAll('[data-auto-status-key="' + key + '"]').forEach(function (led) {
+                led.classList.toggle('m3-auto-status-led--auto', !!on);
+                led.classList.toggle('m3-auto-status-led--manual', !on);
+                led.setAttribute('aria-label', label + ': ' + stateText);
+            });
+            document.querySelectorAll('[data-auto-status-text="' + key + '"]').forEach(function (txt) {
+                txt.textContent = stateText;
+            });
+        }
+
+        function refreshAllM3AutoStatusIndicators() {
+            M3_AUTO_SYNC_KEYS.forEach(function (key) {
+                refreshM3AutoStatusIndicator(key);
+            });
+        }
+
         function setM3AutoSyncedState(key, on, opts) {
             opts = opts || {};
             var skipSave = !!(opts.skipSave || mockupStateApplying);
@@ -6508,6 +6798,7 @@
                     el.setAttribute('aria-pressed', on ? 'true' : 'false');
                 }
             });
+            refreshM3AutoStatusIndicator(key, !!on);
             if (!skipSave) scheduleSaveMockupState();
         }
 
@@ -6786,10 +7077,18 @@
             }
         }
 
+        function refreshDiggerNosePsiDom() {
+            var text = diggerNosePsi + ' psi';
+            var el = document.getElementById('diggerNosePsi');
+            if (el) el.textContent = text;
+            document.querySelectorAll('[data-func-readout="nose-psi"]').forEach(function (readout) {
+                readout.textContent = text;
+            });
+        }
+
         function adjustDiggerNosePsi(delta) {
             diggerNosePsi = Math.max(0, Math.min(200, diggerNosePsi + delta));
-            const el = document.getElementById('diggerNosePsi');
-            if (el) el.textContent = diggerNosePsi + ' psi';
+            refreshDiggerNosePsiDom();
             scheduleSaveMockupState();
         }
 
@@ -7177,8 +7476,7 @@
                 }
                 if (typeof s.diggerNosePsi === 'number') {
                     diggerNosePsi = Math.max(0, Math.min(200, s.diggerNosePsi));
-                    var noseEl = document.getElementById('diggerNosePsi');
-                    if (noseEl) noseEl.textContent = diggerNosePsi + ' psi';
+                    refreshDiggerNosePsiDom();
                 }
                 if (s.gauges) {
                     MOCKUP_GAUGE_IDS.forEach(function (id) {
@@ -7847,6 +8145,7 @@
             setM3BoomFoldedState(m3BoomFolded, { skipSave: true });
             updateM3TopBarFromSim();
             updateStartEndVisibility(m3SimState.chainSpeed);
+            refreshAllM3AutoStatusIndicators();
             /* Activate the Home function panel by default */
             var homeBtn = document.querySelector('.func-tab-btn[data-func="home"]');
             if (homeBtn) switchFuncTab('home', homeBtn);
