@@ -1318,10 +1318,9 @@
         }
 
         #ctrl-tab-chains {
-            grid-template-columns: 1fr;
-            place-content: start;
+            place-content: stretch;
             justify-items: stretch;
-            align-content: start;
+            align-content: stretch;
             text-align: left;
         }
 
@@ -1761,6 +1760,207 @@
             display: flex;
             gap: 6px;
         }
+
+        /* Chains Control — tabbed layout (functional / hotspot) */
+        .chains-control-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            min-height: 0;
+            gap: 10px;
+            padding: 4px 0;
+            box-sizing: border-box;
+        }
+
+        .chains-control-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 16px;
+            flex-shrink: 0;
+            padding: 0 4px;
+        }
+
+        .chains-control-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-color);
+            letter-spacing: 0.02em;
+        }
+
+        .chains-control-manual-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chains-control-manual-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .chains-control-body {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            gap: 0;
+            border: var(--m3-panel-border) var(--border-color);
+            border-radius: var(--m3-radius-md);
+            overflow: hidden;
+            background: var(--panel-bg);
+        }
+
+        .chains-control-tabs {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            width: 148px;
+            background: var(--panel-elev);
+            border-right: var(--m3-panel-border) var(--border-color);
+        }
+
+        .chains-control-tab {
+            border: none;
+            border-radius: 0;
+            margin: 0;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Roboto', sans-serif;
+            background: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            border-bottom: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent);
+            box-shadow: none;
+        }
+
+        .chains-control-tab:last-child {
+            border-bottom: none;
+        }
+
+        .chains-control-tab.active {
+            background: var(--panel-bg);
+            color: var(--text-color);
+            border-left: 5px solid var(--tab-rail-accent);
+            padding-left: 7px;
+        }
+
+        .chains-control-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+            background: var(--panel-bg);
+        }
+
+        .chains-tab-panel {
+            display: none;
+            width: 100%;
+            max-width: 420px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .chains-tab-panel.active {
+            display: flex;
+        }
+
+        .chains-speed-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .chains-speed-center .chains-btn-step {
+            width: 64px;
+            min-width: 64px;
+            max-width: 64px;
+            height: 64px;
+            min-height: 64px;
+        }
+
+        .chains-speed-center .chains-btn-step .m3-panel-icon-img {
+            width: 36px;
+            height: 36px;
+        }
+
+        .chains-speed-readout {
+            min-width: 120px;
+            text-align: center;
+            background: var(--panel-elev);
+            border: 2px solid var(--border-color);
+            border-radius: var(--m3-radius-md);
+            padding: 16px 20px;
+            font-size: 42px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-color);
+            line-height: 1;
+        }
+
+        .chains-manual-pair {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .chains-control-shell.chains-control-shell--manual .chains-speed-center {
+            display: none;
+        }
+
+        .chains-control-shell.chains-control-shell--manual .chains-manual-pair {
+            display: flex;
+        }
+
+        .chains-manual-btn {
+            min-width: 140px;
+            min-height: 64px;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: var(--m3-radius-md);
+            border: 2px solid var(--btn-border);
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: none;
+        }
+
+        .chains-manual-btn:active,
+        .chains-manual-btn.on {
+            background-color: var(--btn-active-bg);
+            color: var(--btn-active-text);
+            border-color: var(--btn-active-bg);
+        }
+
+        #ctrl-tab-chains.ctrl-tab-content {
+            padding: 16px 20px;
+            overflow: hidden;
+        }
+
+        #ctrl-tab-chains.ctrl-tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
 
         #ctrl-tab-digger {
             grid-template-columns: minmax(0, 1fr) minmax(120px, 1.1fr) minmax(0, 1fr);
@@ -4578,207 +4778,106 @@
                             </div>
                         </div>
                         <div id="ctrl-tab-chains" class="ctrl-tab-content">
-                            <div class="chains-page">
-                                <section class="chains-panel chains-compact-top hmi-panel" aria-label="Chain mode, master speed, shakers, and stripper">
-                                    <div class="chains-compact-grid">
-                                        <div class="chains-compact-quad chains-compact-quad--top-left">
-                                            <div class="chains-compact-top-line">
-                                                <div class="chains-compact-mode-inline">
-                                                    <span class="chains-compact-mode-label">Mode:</span>
-                                                    <span id="chainsSpeedModeText" class="chains-compact-mode-value">Fixed Speed</span>
-                                                </div>
-                                                <div class="chains-compact-speed-anchor">
-                                                    <div class="chains-speed-master">
-                                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease all chain speeds by 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                        <span class="chains-speed-label">All chain speeds</span>
-                                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase all chain speeds by 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    </div>
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" aria-label="All chains auto" data-m3-auto-key="chains" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chains-compact-quad chains-compact-shaker-stack">
-                                            <div class="chains-compact-shaker-rowline">
-                                                <span class="chains-compact-inline-label">Primary Shakers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers minus 5"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">41%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers plus 5"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <div class="chains-shaker-modes chains-shaker-modes--compact" role="group" aria-label="Primary shaker auto and manual">
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" aria-label="Primary shakers auto" data-m3-auto-key="primaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                    <button type="button" id="shakerPrimaryManualBtn" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" aria-label="Primary shakers manual" onclick="toggleShakerManualBtn(this)">Manual</button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-compact-shaker-rowline">
-                                                <span class="chains-compact-inline-label">Secondary Shakers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers minus 5"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">0%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers plus 5"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <div class="chains-shaker-modes chains-shaker-modes--compact" role="group" aria-label="Secondary shaker auto and manual">
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" aria-label="Secondary shakers auto" data-m3-auto-key="secondaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                    <button type="button" id="shakerSecondaryManualBtn" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" aria-label="Secondary shakers manual" onclick="toggleShakerManualBtn(this)">Manual</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chains-compact-quad chains-compact-quad--stripper">
-                                            <div class="chains-compact-stripper chains-compact-stripper--inline">
-                                                <span class="chains-row-label chains-stripper-label">Stripper Kit</span>
-                                                <div class="chains-stripper-pair">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper kit down"><img class="m3-panel-icon-img" src="img/arrow_down_20.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper kit up"><img class="m3-panel-icon-img" src="img/arrow_up_20.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                        </div>
+                            <div class="chains-control-shell" id="chainsControlShell">
+                                <div class="chains-control-header">
+                                    <h2 class="chains-control-title">Chains Control</h2>
+                                    <div class="chains-control-manual-row">
+                                        <span class="chains-control-manual-label" id="chainsManualModeLbl">Manual mode</span>
+                                        <button type="button" id="chainsManualModeToggle" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="chainsManualModeLbl" onclick="toggleChainsManualMode(this)">
+                                            <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
+                                        </button>
                                     </div>
-                                </section>
-                                <section class="chains-panel hmi-panel" aria-label="Individual chain controls">
-                                    <div class="chains-split">
-                                        <div class="chains-col">
-                                            <div class="chains-table-head">
-                                                <span>—</span>
-                                                <span>Set Points</span>
-                                                <span>Actual Speed</span>
-                                                <span>Override</span>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Intake</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Intake set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Intake set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Intake reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Intake forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Primary</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Primary reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Primary forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Secondary/Vine</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Secondary reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Secondary forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Segment Rollers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Segment rollers set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Segment rollers set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 | 0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Segment rollers reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Segment rollers forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Clod Rollers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Clod rollers set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Clod rollers set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 | 0 fpm</span>
-                                                <div class="chains-override chains-override--fwd-only">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Clod rollers forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chains-col">
-                                            <div class="chains-table-head">
-                                                <span>—</span>
-                                                <span>Set Points</span>
-                                                <span>Actual Speed</span>
-                                                <span>Override</span>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Transfer Roller</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Transfer roller set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Transfer roller set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override chains-override--fwd-only">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Transfer roller forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Rear Cross</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Rear cross set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Rear cross set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Rear cross reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Rear cross forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Side Elev</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Side elev set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Side elev set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Side elev reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Side elev forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Fill Elevator</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Fill elevator set point minus 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">100%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Fill elevator set point plus 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Fill elevator reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Fill elevator forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-row hmi-control-row">
-                                                <span class="chains-row-label">Hopper Chain</span>
-                                                <div class="chains-setpoints chains-setpoints--hopper-na">
-                                                    <span class="chains-set-display" aria-hidden="true">—</span>
-                                                </div>
-                                                <span class="chains-actual">0 fpm</span>
-                                                <div class="chains-override chains-override--fwd-only">
-                                                    <button type="button" class="chains-btn chains-btn-override" aria-label="Hopper chain forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                        </div>
+                                </div>
+                                <div class="chains-control-body hmi-panel">
+                                    <nav class="chains-control-tabs" role="tablist" aria-label="Chain systems">
+                                <button type="button" class="chains-control-tab active" data-chains-tab="intake" onclick="switchChainsControlTab('intake', this)">Intake</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="primary" onclick="switchChainsControlTab('primary', this)">Primary</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="secondary" onclick="switchChainsControlTab('secondary', this)">Secondary</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="vine" onclick="switchChainsControlTab('vine', this)">Vine</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="rear-cross" onclick="switchChainsControlTab('rear-cross', this)">Rear Cross</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="side-elevator" onclick="switchChainsControlTab('side-elevator', this)">Side Elevator</button>
+                                <button type="button" class="chains-control-tab" data-chains-tab="fill-elevator" onclick="switchChainsControlTab('fill-elevator', this)">Fill Elevator</button>
+                                    </nav>
+                                    <div class="chains-control-main">
+                                <div id="chains-tab-intake" class="chains-tab-panel active" data-chains-tab-panel="intake" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Intake speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Intake speed" onclick="stepChainsTabSpeed('intake', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-intake" data-chains-speed="126">126</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Intake speed" onclick="stepChainsTabSpeed('intake', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
                                     </div>
-                                </section>
+                                    <div class="chains-manual-pair" role="group" aria-label="Intake manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Intake reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Intake forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-primary" class="chains-tab-panel" data-chains-tab-panel="primary" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Primary speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Primary speed" onclick="stepChainsTabSpeed('primary', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-primary" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Primary speed" onclick="stepChainsTabSpeed('primary', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Primary manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Primary reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Primary forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-secondary" class="chains-tab-panel" data-chains-tab-panel="secondary" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Secondary speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Secondary speed" onclick="stepChainsTabSpeed('secondary', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-secondary" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Secondary speed" onclick="stepChainsTabSpeed('secondary', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Secondary manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Secondary reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Secondary forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-vine" class="chains-tab-panel" data-chains-tab-panel="vine" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Vine speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Vine speed" onclick="stepChainsTabSpeed('vine', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-vine" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Vine speed" onclick="stepChainsTabSpeed('vine', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Vine manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Vine reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Vine forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-rear-cross" class="chains-tab-panel" data-chains-tab-panel="rear-cross" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Rear Cross speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Rear Cross speed" onclick="stepChainsTabSpeed('rear-cross', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-rear-cross" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Rear Cross speed" onclick="stepChainsTabSpeed('rear-cross', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Rear Cross manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Rear Cross reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Rear Cross forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-side-elevator" class="chains-tab-panel" data-chains-tab-panel="side-elevator" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Side Elevator speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Side Elevator speed" onclick="stepChainsTabSpeed('side-elevator', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-side-elevator" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Side Elevator speed" onclick="stepChainsTabSpeed('side-elevator', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Side Elevator manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Side Elevator reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Side Elevator forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                <div id="chains-tab-fill-elevator" class="chains-tab-panel" data-chains-tab-panel="fill-elevator" role="tabpanel">
+                                    <div class="chains-speed-center" aria-label="Fill Elevator speed">
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease Fill Elevator speed" onclick="stepChainsTabSpeed('fill-elevator', -1)"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                        <span class="chains-speed-readout" id="chainsSpeedReadout-fill-elevator" data-chains-speed="100">100</span>
+                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase Fill Elevator speed" onclick="stepChainsTabSpeed('fill-elevator', 1)"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                    </div>
+                                    <div class="chains-manual-pair" role="group" aria-label="Fill Elevator manual direction">
+                                        <button type="button" class="chains-manual-btn" aria-label="Fill Elevator reverse" onclick="setChainsManualDir(this, 'rev')">Reverse</button>
+                                        <button type="button" class="chains-manual-btn" aria-label="Fill Elevator forward" onclick="setChainsManualDir(this, 'fwd')">Forward</button>
+                                    </div>
+                                </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div id="ctrl-tab-table" class="ctrl-tab-content">
@@ -5211,78 +5310,6 @@
                                     </div>
                                 </section>
 
-                                <!-- All chain controls -->
-                                <section class="chains-panel chains-compact-top hmi-panel" aria-label="Chain mode, master speed, shakers, and stripper">
-                                    <div class="chains-compact-grid">
-                                        <div class="chains-compact-quad chains-compact-quad--top-left">
-                                            <div class="chains-compact-top-line">
-                                                <div class="chains-compact-mode-inline">
-                                                    <span class="chains-compact-mode-label">Mode:</span>
-                                                    <span class="chains-compact-mode-value">Fixed Speed</span>
-                                                </div>
-                                                <div class="chains-compact-speed-anchor">
-                                                    <div class="chains-speed-master">
-                                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Decrease all chain speeds by 10"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                        <span class="chains-speed-label">All chain speeds</span>
-                                                        <button type="button" class="chains-btn chains-btn-step" aria-label="Increase all chain speeds by 10"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    </div>
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" data-m3-auto-key="chains" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chains-compact-quad chains-compact-shaker-stack">
-                                            <div class="chains-compact-shaker-rowline">
-                                                <span class="chains-compact-inline-label">Primary Shakers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">41%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <div class="chains-shaker-modes chains-shaker-modes--compact" role="group">
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" data-m3-auto-key="primaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                    <button type="button" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" onclick="toggleShakerManualBtn(this)">Manual</button>
-                                                </div>
-                                            </div>
-                                            <div class="chains-compact-shaker-rowline">
-                                                <span class="chains-compact-inline-label">Secondary Shakers</span>
-                                                <div class="chains-setpoints">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                    <span class="chains-set-display">0%</span>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
-                                                </div>
-                                                <div class="chains-shaker-modes chains-shaker-modes--compact" role="group">
-                                                    <button type="button" class="m3-auto-pill" aria-pressed="false" data-m3-auto-key="secondaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
-                                                    <button type="button" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" onclick="toggleShakerManualBtn(this)">Manual</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="chains-compact-quad chains-compact-quad--stripper">
-                                            <div class="chains-compact-stripper chains-compact-stripper--inline">
-                                                <span class="chains-row-label chains-stripper-label">Stripper Kit</span>
-                                                <div class="chains-stripper-pair">
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper down"><img class="m3-panel-icon-img" src="img/arrow_down_20.png" alt="" /></button>
-                                                    <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper up"><img class="m3-panel-icon-img" src="img/arrow_up_20.png" alt="" /></button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </section>
-                                <section class="chains-panel hmi-panel" aria-label="Individual chain controls">
-                                    <div class="chains-split">
-                                        <div class="chains-col">
-                                            <div class="chains-table-head"><span>—</span><span>Set Points</span><span>Actual Speed</span><span>Override</span></div>
-                                            <div class="chains-row hmi-control-row"><span class="chains-row-label">Intake</span><div class="chains-setpoints"><button type="button" class="chains-btn chains-btn-step" aria-label="Intake minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button><span class="chains-set-display">100%</span><button type="button" class="chains-btn chains-btn-step" aria-label="Intake plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button></div><span class="chains-actual">0 fpm</span><div class="chains-override"><button type="button" class="chains-btn chains-btn-override" aria-label="Intake reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button><button type="button" class="chains-btn chains-btn-override" aria-label="Intake forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button></div></div>
-                                            <div class="chains-row hmi-control-row"><span class="chains-row-label">Primary</span><div class="chains-setpoints"><button type="button" class="chains-btn chains-btn-step" aria-label="Primary minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button><span class="chains-set-display">100%</span><button type="button" class="chains-btn chains-btn-step" aria-label="Primary plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button></div><span class="chains-actual">0 fpm</span><div class="chains-override"><button type="button" class="chains-btn chains-btn-override" aria-label="Primary reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button><button type="button" class="chains-btn chains-btn-override" aria-label="Primary forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button></div></div>
-                                            <div class="chains-row hmi-control-row"><span class="chains-row-label">Secondary/Vine</span><div class="chains-setpoints"><button type="button" class="chains-btn chains-btn-step" aria-label="Secondary minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button><span class="chains-set-display">100%</span><button type="button" class="chains-btn chains-btn-step" aria-label="Secondary plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button></div><span class="chains-actual">0 fpm</span><div class="chains-override"><button type="button" class="chains-btn chains-btn-override" aria-label="Secondary reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button><button type="button" class="chains-btn chains-btn-override" aria-label="Secondary forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button></div></div>
-                                        </div>
-                                        <div class="chains-col">
-                                            <div class="chains-table-head"><span>—</span><span>Set Points</span><span>Actual Speed</span><span>Override</span></div>
-                                            <div class="chains-row hmi-control-row"><span class="chains-row-label">Boom / Hopper</span><div class="chains-setpoints"><button type="button" class="chains-btn chains-btn-step" aria-label="Boom chain minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button><span class="chains-set-display">100%</span><button type="button" class="chains-btn chains-btn-step" aria-label="Boom chain plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button></div><span class="chains-actual">0 fpm</span><div class="chains-override"><button type="button" class="chains-btn chains-btn-override" aria-label="Boom chain reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button><button type="button" class="chains-btn chains-btn-override" aria-label="Boom chain forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button></div></div>
-                                            <div class="chains-row hmi-control-row"><span class="chains-row-label">Rear Cross</span><div class="chains-setpoints"><button type="button" class="chains-btn chains-btn-step" aria-label="Rear cross minus"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button><span class="chains-set-display">100%</span><button type="button" class="chains-btn chains-btn-step" aria-label="Rear cross plus"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button></div><span class="chains-actual">0 fpm</span><div class="chains-override"><button type="button" class="chains-btn chains-btn-override" aria-label="Rear cross reverse"><img class="m3-chains-override-img" src="img/counterclockwise_16.png" alt="" /></button><button type="button" class="chains-btn chains-btn-override" aria-label="Rear cross forward"><img class="m3-chains-override-img" src="img/clockwise_16.png" alt="" /></button></div></div>
-                                        </div>
-                                    </div>
-                                </section>
-
                                 <!-- Machine Height (compact) -->
                                 <section class="axle-panel axle-panel--height hmi-panel" aria-label="Machine height">
                                     <h3 class="axle-section-title">Machine Height</h3>
@@ -5347,6 +5374,48 @@
                                             <button type="button" class="digger-btn digger-btn-icon" aria-label="Hump down">
                                                 <img class="digger-btn-icon-img" src="img/arrow_down_20.png" alt="" aria-hidden="true" />
                                             </button>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <!-- Stripper Kit -->
+                                <section class="chains-panel hmi-panel" style="padding:12px;" aria-label="Stripper kit">
+                                    <div class="chains-compact-stripper chains-compact-stripper--inline">
+                                        <span class="chains-row-label chains-stripper-label">Stripper Kit</span>
+                                        <div class="chains-stripper-pair">
+                                            <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper kit down"><img class="m3-panel-icon-img" src="img/arrow_down_20.png" alt="" /></button>
+                                            <button type="button" class="chains-btn chains-btn-step" aria-label="Stripper kit up"><img class="m3-panel-icon-img" src="img/arrow_up_20.png" alt="" /></button>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <!-- Shakers -->
+                                <section class="chains-panel hmi-panel" style="padding:12px;" aria-label="Shakers">
+                                    <h3 class="axle-section-title">Shakers</h3>
+                                    <div class="chains-compact-shaker-stack">
+                                        <div class="chains-compact-shaker-rowline">
+                                            <span class="chains-compact-inline-label">Primary Shakers</span>
+                                            <div class="chains-setpoints">
+                                                <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers minus 5"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                                <span class="chains-set-display">41%</span>
+                                                <button type="button" class="chains-btn chains-btn-step" aria-label="Primary shakers plus 5"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                            </div>
+                                            <div class="chains-shaker-modes chains-shaker-modes--compact" role="group" aria-label="Primary shaker auto and manual">
+                                                <button type="button" class="m3-auto-pill" aria-pressed="false" aria-label="Primary shakers auto" data-m3-auto-key="primaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
+                                                <button type="button" id="shakerPrimaryManualBtn" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" aria-label="Primary shakers manual" onclick="toggleShakerManualBtn(this)">Manual</button>
+                                            </div>
+                                        </div>
+                                        <div class="chains-compact-shaker-rowline">
+                                            <span class="chains-compact-inline-label">Secondary Shakers</span>
+                                            <div class="chains-setpoints">
+                                                <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers minus 5"><img class="m3-panel-icon-img" src="img/minus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                                <span class="chains-set-display">0%</span>
+                                                <button type="button" class="chains-btn chains-btn-step" aria-label="Secondary shakers plus 5"><img class="m3-panel-icon-img" src="img/plus_sign_16.png" alt="" aria-hidden="true" /></button>
+                                            </div>
+                                            <div class="chains-shaker-modes chains-shaker-modes--compact" role="group" aria-label="Secondary shaker auto and manual">
+                                                <button type="button" class="m3-auto-pill" aria-pressed="false" aria-label="Secondary shakers auto" data-m3-auto-key="secondaryShaker" onclick="toggleM3AutoFromElement(this)">Auto</button>
+                                                <button type="button" id="shakerSecondaryManualBtn" class="m3-auto-pill chains-shaker-manual-btn" aria-pressed="false" aria-label="Secondary shakers manual" onclick="toggleShakerManualBtn(this)">Manual</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </section>
@@ -5436,24 +5505,6 @@
                                     </div>
                                 </section>
 
-                                <!-- Shaker Controls -->
-                                <section class="hmi-panel" style="padding:12px;" aria-label="Shakers">
-                                    <h3 class="axle-section-title">Shakers</h3>
-                                    <div class="home-auto-toggles">
-                                        <div class="m3-auto-switch-row">
-                                            <span class="m3-auto-switch-label" id="fn-clean-shaker-p-lbl">Primary Shaker</span>
-                                            <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="fn-clean-shaker-p-lbl" data-m3-auto-key="primaryShaker" onclick="toggleM3AutoFromElement(this)">
-                                                <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                            </button>
-                                        </div>
-                                        <div class="m3-auto-switch-row">
-                                            <span class="m3-auto-switch-label" id="fn-clean-shaker-s-lbl">Secondary Shaker</span>
-                                            <button type="button" class="m3-switch auto-mode-toggle" role="switch" aria-checked="false" aria-pressed="false" aria-labelledby="fn-clean-shaker-s-lbl" data-m3-auto-key="secondaryShaker" onclick="toggleM3AutoFromElement(this)">
-                                                <span class="m3-switch-track" aria-hidden="true"><span class="m3-switch-thumb"></span></span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </section>
                             </div>
                         </div>
 
@@ -6604,6 +6655,40 @@
             } else {
                 body.setAttribute('data-theme', 'night');
             }
+        }
+
+
+        function switchChainsControlTab(tabKey, btn) {
+            document.querySelectorAll('.chains-control-tab').forEach(function (b) { b.classList.remove('active'); });
+            document.querySelectorAll('.chains-tab-panel').forEach(function (p) { p.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            var panel = document.getElementById('chains-tab-' + tabKey);
+            if (panel) panel.classList.add('active');
+        }
+
+        function toggleChainsManualMode(btn) {
+            setHomeAutoSwitchState(btn, !btn.classList.contains('on'));
+            var shell = document.getElementById('chainsControlShell');
+            if (shell) shell.classList.toggle('chains-control-shell--manual', btn.classList.contains('on'));
+        }
+
+        function stepChainsTabSpeed(tabKey, delta) {
+            var el = document.getElementById('chainsSpeedReadout-' + tabKey);
+            if (!el) return;
+            var val = parseInt(el.textContent, 10);
+            if (Number.isNaN(val)) val = 0;
+            val = Math.max(0, Math.min(999, val + delta));
+            el.textContent = String(val);
+            el.setAttribute('data-chains-speed', String(val));
+            scheduleSaveMockupState();
+        }
+
+        function setChainsManualDir(btn, dir) {
+            var pair = btn.closest('.chains-manual-pair');
+            if (!pair) return;
+            pair.querySelectorAll('.chains-manual-btn').forEach(function (b) { b.classList.remove('on'); });
+            btn.classList.add('on');
+            scheduleSaveMockupState();
         }
 
         function switchCtrlTab(tabName) {
